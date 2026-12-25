@@ -1,0 +1,17 @@
+{
+  "noteMaximale": 100,
+  "mentions": [
+    { "min": 85, "mention": "Très Bien", "appreciation": "Maîtrise remarquable des techniques, de la sécurité et du devis.", "decision": "Admis avec félicitations du jury" },
+    { "min": 70, "mention": "Bien", "appreciation": "Très bon niveau pratique et bonne autonomie sur chantier.", "decision": "Admis" },
+    { "min": 55, "mention": "Assez Bien", "appreciation": "Compétences acquises, quelques finitions à consolider.", "decision": "Admis" },
+    { "min": 50, "mention": "Passable", "appreciation": "Bases suffisantes, encadrement recommandé sur les premiers chantiers.", "decision": "Admis sous réserve" },
+    { "min": 0, "mention": "Insuffisant", "appreciation": "Lacunes importantes sur la préparation, la sécurité ou le métré.", "decision": "Ajourné — Rattrapage requis" }
+  ],
+  "recommandationsParCritere": {
+    "securite": "Renforcer le port systématique des EPI (masque, lunettes, gants) et la sécurisation du chantier.",
+    "preparation": "Insister sur l'enduisage, le ponçage progressif et le dépoussiérage avant sous-couche.",
+    "colorimetrie": "Travailler le dosage progressif des colorants et la netteté du rechampissage.",
+    "application": "Améliorer la régularité des passes croisées, la gestion des reprises et la propreté finale.",
+    "devis": "Revoir le calcul des surfaces (m²), le rendement des pots et la structure du devis."
+  }
+}
