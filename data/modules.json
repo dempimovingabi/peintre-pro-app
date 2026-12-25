@@ -1,0 +1,27 @@
+{
+  "session": {
+    "titre": "Formation Professionnelle en Peinture et Finition",
+    "duree_jours": 15,
+    "volume_horaire": 90,
+    "effectif_cible": 20,
+    "ratio_theorie_pct": 30,
+    "ratio_pratique_pct": 70,
+    "horaire_recommande": "08h30 – 15h00 (pause de 30 min)"
+  },
+  "modules": [
+    { "jours": "1–2", "code": "M1", "titre": "Hygiène, Sécurité & Outillage", "fichier": "content/01-hse-epi.md" },
+    { "jours": "3–5", "code": "M2", "titre": "Supports & Préparation", "fichier": "content/02-outillage-supports.md" },
+    { "jours": "6–7", "code": "M3", "titre": "Produits & Colorimétrie", "fichier": "content/03-peintures-colorimetrie.md" },
+    { "jours": "8–11", "code": "M4", "titre": "Techniques d'Application", "fichier": "content/04-techniques-application.md" },
+    { "jours": "12–13", "code": "M5", "titre": "Peinture Décorative & Finitions", "fichier": "content/05-decoration-finitions.md" },
+    { "jours": "14", "code": "M6", "titre": "Métré, Devis & Entrepreneuriat", "fichier": "content/06-metre-devis.md" },
+    { "jours": "15", "code": "EVAL", "titre": "Évaluation Finale & Remise des Brevets", "fichier": "content/07-evaluation-finale.md" }
+  ],
+  "bareme_criteres": [
+    { "id": "securite", "label": "1. Respect des règles de sécurité et port des EPI", "max": 15 },
+    { "id": "preparation", "label": "2. Qualité de la préparation du support (enduit, ponçage)", "max": 25 },
+    { "id": "colorimetrie", "label": "3. Précision du mélange de teinte et du rechampissage", "max": 20 },
+    { "id": "application", "label": "4. Uniformité de l'application au rouleau et propreté", "max": 25 },
+    { "id": "devis", "label": "5. Exactitude du calcul de surface et du devis", "max": 15 }
+  ]
+}
