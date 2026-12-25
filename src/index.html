@@ -1,250 +1,717 @@
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="fr" data-theme="light">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Peintre Pro — Compagnon & Formation</title>
-  <link rel="manifest" href="./manifest.webmanifest" />
-  <meta name="theme-color" content="#1f4e79" />
   <style>
-    :root { --bg:#f4f6f9; --card:#fff; --text:#1e293b; --muted:#64748b; --primary:#1f4e79; --accent:#d97706; --border:#cbd5e1; }
-    body.dark { --bg:#0f172a; --card:#1e293b; --text:#f1f5f9; --muted:#94a3b8; --primary:#38bdf8; --accent:#f59e0b; --border:#334155; }
-    * { box-sizing:border-box; font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif; }
-    body { margin:0; background:var(--bg); color:var(--text); }
-    header { background:var(--primary); color:#fff; padding:14px 18px; display:flex; flex-wrap:wrap; gap:10px; align-items:center; justify-content:space-between; }
-    header h1 { margin:0; font-size:1.15rem; }
-    nav { display:flex; flex-wrap:wrap; gap:6px; padding:10px 18px; background:var(--card); border-bottom:1px solid var(--border); }
-    nav button { border:1px solid var(--border); background:transparent; color:var(--text); padding:8px 12px; border-radius:8px; cursor:pointer; font-weight:600; }
-    nav button.active { background:var(--primary); color:#fff; border-color:var(--primary); }
-    main { max-width:1050px; margin:18px auto; padding:0 16px 40px; }
-    section { display:none; background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; }
-    section.active { display:block; }
-    .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:12px; }
-    label { display:block; font-size:.85rem; color:var(--muted); margin-bottom:4px; }
-    input,select,textarea { width:100%; padding:9px 10px; border-radius:8px; border:1px solid var(--border); background:var(--bg); color:var(--text); }
-    .btn { background:var(--primary); color:#fff; border:none; padding:9px 14px; border-radius:8px; cursor:pointer; font-weight:600; }
-    .btn.secondary { background:var(--accent); }
-    .kpi { background:var(--bg); border:1px solid var(--border); border-radius:10px; padding:12px; }
-    .kpi strong { display:block; font-size:1.25rem; color:var(--primary); }
-    table { width:100%; border-collapse:collapse; margin-top:12px; font-size:.9rem; }
-    th,td { border:1px solid var(--border); padding:8px; text-align:left; }
-    .row-actions { display:flex; flex-wrap:wrap; gap:8px; margin-top:12px; }
-    @media print { header,nav,.no-print { display:none !important; } section { display:block !important; border:none; } }
+    :root {
+      --bg: #f4f6f9;
+      --surface: #ffffff;
+      --surface-2: #eef2f6;
+      --text: #16202a;
+      --muted: #52606d;
+      --primary: #1f4e78;
+      --primary-text: #ffffff;
+      --border: #d9e2ec;
+      --ok: #1e7e34;
+      --warn: #9a5b00;
+      --radius: 12px;
+    }
+    html[data-theme="dark"] {
+      --bg: #0f1720;
+      --surface: #182433;
+      --surface-2: #223246;
+      --text: #edf2f7;
+      --muted: #a0aec0;
+      --primary: #4da3ff;
+      --primary-text: #0b1622;
+      --border: #2d3f54;
+      --ok: #48bb78;
+      --warn: #ecc94b;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px 14px;
+      background: var(--primary);
+      color: var(--primary-text);
+    }
+    .topbar-left { display: flex; align-items: center; gap: 10px; }
+    .topbar-title { font-weight: 700; font-size: 16px; }
+    .topbar-sub { font-size: 12px; opacity: 0.9; }
+    .topbar-actions { display: flex; align-items: center; gap: 6px; }
+    button, input, select, textarea {
+      font: inherit;
+      color: inherit;
+    }
+    button {
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      border-radius: 9px;
+      padding: 8px 12px;
+    }
+    .topbar button {
+      background: rgba(255,255,255,0.14);
+      color: var(--primary-text);
+      border-color: rgba(255,255,255,0.28);
+    }
+    .btn-primary {
+      background: var(--primary);
+      color: var(--primary-text);
+      border-color: var(--primary);
+      font-weight: 600;
+    }
+    .btn-danger {
+      background: transparent;
+      color: #c53030;
+      border-color: #c53030;
+    }
+    .backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.48);
+      z-index: 40;
+    }
+    .drawer {
+      position: fixed;
+      top: 0; left: 0; bottom: 0;
+      width: 280px;
+      max-width: 86vw;
+      background: var(--surface);
+      color: var(--text);
+      z-index: 50;
+      transform: translateX(-100%);
+      transition: transform 0.22s ease;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      overflow-y: auto;
+      border-right: 1px solid var(--border);
+    }
+    .drawer.open { transform: translateX(0); }
+    .drawer-head { display: flex; justify-content: space-between; align-items: center; }
+    .drawer-nav { display: flex; flex-direction: column; gap: 6px; }
+    .drawer-nav button {
+      text-align: left;
+      background: var(--surface-2);
+      border-color: transparent;
+    }
+    .drawer-nav button.active {
+      background: var(--primary);
+      color: var(--primary-text);
+      font-weight: 600;
+    }
+    .container {
+      max-width: 920px;
+      margin: 0 auto;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+    }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+    .kpi { background: var(--surface-2); border-radius: 10px; padding: 12px; }
+    .kpi strong { display: block; font-size: 20px; color: var(--primary); }
+    .field { display: flex; flex-direction: column; gap: 6px; margin-bottom: 12px; }
+    input, select, textarea {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 9px 11px;
+      width: 100%;
+    }
+    .password-wrap { display: flex; gap: 8px; align-items: center; }
+    .password-wrap input { flex: 1; }
+    .subtabs { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
+    .subtab.active { background: var(--primary); color: var(--primary-text); border-color: var(--primary); font-weight: 600; }
+    .badge {
+      display: inline-block;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 12px;
+      background: var(--surface-2);
+      color: var(--muted);
+    }
+    .badge.ok { color: var(--ok); font-weight: 600; }
+    .badge.warn { color: var(--warn); font-weight: 600; }
+    table { width: 100%; border-collapse: collapse; font-size: 14px; }
+    th, td { border: 1px solid var(--border); padding: 8px; text-align: left; vertical-align: top; }
+    th { background: var(--surface-2); }
+    .check-row { display: flex; align-items: center; gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--border); }
+    .check-row input { width: auto; }
+    .row-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+    .muted { color: var(--muted); font-size: 14px; }
+    [hidden] { display: none !important; }
   </style>
 </head>
 <body>
-  <header>
-    <div>
-      <h1>Peintre Pro — Compagnon & Formation</h1>
-      <small>Session 15 jours (90 h) • 20 apprenants • 30 % théorie / 70 % pratique</small>
+  <header class="topbar">
+    <div class="topbar-left">
+      <button id="btnHamburger" aria-label="Ouvrir le menu" aria-expanded="false">☰</button>
+      <div>
+        <div class="topbar-title">Peintre Pro</div>
+        <div class="topbar-sub">15 jours (90 h) • 20 apprenants • 30 % théorie / 70 % pratique</div>
+      </div>
     </div>
-    <button class="btn no-print" onclick="document.body.classList.toggle('dark')">Thème clair/sombre</button>
+    <div class="topbar-actions">
+      <span id="netBadge" class="badge">En ligne</span>
+      <button id="btnTheme" type="button">Thème</button>
+      <button id="btnTopLogin" type="button" data-view="login">Connexion</button>
+    </div>
   </header>
 
-  <nav class="no-print">
-    <button class="active" data-tab="cours">Cours & Modules</button>
-    <button data-tab="glossaire">Glossaire</button>
-    <button data-tab="devis">Métré & Devis</button>
-    <button data-tab="checklist">Checklist Chantier</button>
-    <button data-tab="jury">Évaluation & Jury</button>
-  </nav>
+  <div id="backdrop" class="backdrop" hidden></div>
+  <aside id="drawer" class="drawer" aria-hidden="true">
+    <div class="drawer-head">
+      <strong>Navigation Peintre Pro</strong>
+      <button id="btnCloseDrawer" type="button" aria-label="Fermer">✕</button>
+    </div>
+    <div id="sessionSummary" class="muted">Mode invité (lecture)</div>
+    <nav class="drawer-nav">
+      <button data-view="home" class="active">Accueil</button>
+      <button data-view="login">Connexion</button>
+      <button data-view="tutorial">Tutoriel</button>
+      <button data-view="chapters">Chapitres du manuel</button>
+      <button data-view="glossary">Glossaire</button>
+      <button data-view="metrics">Métré &amp; Devis</button>
+      <button data-view="checklist">Checklist Chantier</button>
+      <button data-view="evaluation">Évaluation &amp; Jury</button>
+    </nav>
+    <hr style="width:100%; border:0; border-top:1px solid var(--border);">
+    <button id="btnLogout" type="button" class="btn-danger">Déconnexion / Réinitialiser session</button>
+  </aside>
 
-  <main>
-    <section id="cours" class="active">
-      <h2>Calendrier pédagogique (Jours 1–15)</h2>
+  <main class="container">
+    <!-- ACCUEIL -->
+    <section id="view-home" class="card view">
+      <h2>Accueil — Compagnon de formation</h2>
+      <p class="muted">Application de terrain conçue pour fonctionner hors-ligne pendant la session de peinture et finitions.</p>
+      <div class="grid-2">
+        <div class="kpi"><strong>15 jours / 90 h</strong><span>Volume horaire global</span></div>
+        <div class="kpi"><strong>20 apprenants</strong><span>Cohorte atelier &amp; chantier</span></div>
+        <div class="kpi"><strong>30 % / 70 %</strong><span>Théorie / Pratique</span></div>
+        <div class="kpi"><strong id="kpiChecklist">0 / 0</strong><span>Checklist chantier validée</span></div>
+      </div>
+      <div class="row-actions">
+        <button class="btn-primary" data-view="chapters">Ouvrir les chapitres</button>
+        <button data-view="tutorial">Voir le tutoriel</button>
+        <button data-view="metrics">Calculer un métré</button>
+      </div>
+      <h3 style="margin-top:18px;">Calendrier pédagogique (Jours 1–15)</h3>
       <table>
         <thead><tr><th>Jours</th><th>Module</th><th>Activités clés</th></tr></thead>
-        <tbody>
-          <tr><td>1–2</td><td>Hygiène, Sécurité & Outillage</td><td>EPI, solvants, hauteur, pinceaux, rouleaux, spatules.</td></tr>
-          <tr><td>3–5</td><td>Supports & Préparation</td><td>Diagnostic (ciment, plâtre, bois, métal), grattage, enduit, ponçage.</td></tr>
-          <tr><td>6–7</td><td>Produits & Colorimétrie</td><td>Acrylique, glycéro, sous-couches, cercle chromatique, dosage.</td></tr>
-          <tr><td>8–11</td><td>Techniques d'Application</td><td>Protection, rechampissage, passes croisées, bois & métal.</td></tr>
-          <tr><td>12–13</td><td>Peinture Décorative & Finitions</td><td>Ruban de masquage, effet éponge, contrôle qualité.</td></tr>
-          <tr><td>14</td><td>Métré, Devis & Entrepreneuriat</td><td>Calcul m², rendement, rédaction devis client.</td></tr>
-          <tr><td>15</td><td>Évaluation Finale</td><td>Pratique, test sécurité/devis, délibération et clôture.</td></tr>
-        </tbody>
+        <tbody id="calendarBody"></tbody>
       </table>
     </section>
 
-    <section id="glossaire">
-      <h2>Glossaire technique</h2>
-      <input id="searchGlossaire" placeholder="Rechercher un terme (ex. rechampissage, acrylique, EPI)..." oninput="renderGlossaire()" />
-      <div id="glossaireList" style="margin-top:12px;"></div>
+    <!-- CONNEXION -->
+    <section id="view-login" class="card view" hidden>
+      <h2>Connexion de session</h2>
+      <p class="muted">Authentification locale (hors-ligne). Les profils <strong>Formateur</strong> et <strong>Jury</strong> débloquent la saisie d'évaluation.</p>
+      <form id="loginForm">
+        <div class="field">
+          <label for="roleSelect">Profil</label>
+          <select id="roleSelect">
+            <option value="apprenant">Apprenant</option>
+            <option value="formateur">Formateur</option>
+            <option value="jury">Membre du Jury</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="userInput">Identifiant / Nom</label>
+          <input id="userInput" type="text" placeholder="Ex. FORM-01 ou Nom de l'apprenant" required>
+        </div>
+        <div class="field">
+          <label for="passInput">Mot de passe</label>
+          <div class="password-wrap">
+            <input id="passInput" type="password" placeholder="Mot de passe de session" required>
+            <button type="button" id="toggleEye" aria-label="Afficher ou masquer le mot de passe">👁</button>
+          </div>
+        </div>
+        <div class="check-row" style="border:0; padding-left:0;">
+          <input id="rememberCheck" type="checkbox" checked>
+          <label for="rememberCheck">Conserver la session sur cet appareil</label>
+        </div>
+        <div class="row-actions">
+          <button type="submit" class="btn-primary">Se connecter</button>
+          <button type="button" data-view="home">Retour accueil</button>
+        </div>
+      </form>
+      <p id="loginStatus" class="muted" style="margin-top:10px;"></p>
     </section>
 
-    <section id="devis">
-      <h2>Calculateur de métré & Devis</h2>
-      <div class="grid">
-        <div><label>Longueur (m)</label><input id="L" type="number" value="5" step="0.1" oninput="calcDevis()" /></div>
-        <div><label>Largeur (m)</label><input id="l" type="number" value="4" step="0.1" oninput="calcDevis()" /></div>
-        <div><label>Hauteur murs (m)</label><input id="h" type="number" value="2.8" step="0.1" oninput="calcDevis()" /></div>
-        <div><label>Ouvertures à déduire (m²)</label><input id="ouv" type="number" value="3" step="0.1" oninput="calcDevis()" /></div>
-        <div><label>Rendement (m²/L)</label><input id="rend" type="number" value="10" step="0.5" oninput="calcDevis()" /></div>
-        <div><label>Nombre de couches</label><input id="couches" type="number" value="2" min="1" oninput="calcDevis()" /></div>
-        <div><label>Marge sécurité (%)</label><input id="marge" type="number" value="10" min="0" max="30" oninput="calcDevis()" /></div>
-        <div><label>Main-d'œuvre (forfait)</label><input id="mo" type="number" value="50000" step="1000" oninput="calcDevis()" /></div>
-      </div>
-      <div class="grid" style="margin-top:14px;">
-        <div class="kpi"><small>Surface murs</small><strong id="surfOut">0 m²</strong></div>
-        <div class="kpi"><small>Litres (avec marge)</small><strong id="litresOut">0 L</strong></div>
-        <div class="kpi"><small>Total estimé</small><strong id="totalOut">0</strong></div>
-      </div>
-      <div class="row-actions no-print">
-        <button class="btn" onclick="window.print()">Imprimer / PDF</button>
+    <!-- TUTORIEL -->
+    <section id="view-tutorial" class="card view" hidden>
+      <h2>Tutoriel rapide (prise en main)</h2>
+      <ol>
+        <li><strong>Menu latéral</strong> : appuyez sur <code>☰</code> ou glissez votre doigt depuis le bord gauche de l'écran.</li>
+        <li><strong>Chapitres</strong> : sélectionnez un bloc (Jours 1–15), puis suivez l'ordre <em>Explications</em> → <em>Théorie</em> → <em>Pratique</em>.</li>
+        <li><strong>Métré &amp; Devis</strong> : renseignez la surface, le nombre de couches et le rendement pour estimer les litres nécessaires.</li>
+        <li><strong>Hors-ligne</strong> : vos cases cochées, métrés et évaluations sont sauvegardés localement dans le navigateur.</li>
+      </ol>
+      <div class="row-actions">
+        <button class="btn-primary" data-view="chapters">Démarrer les chapitres</button>
+        <button data-view="login">Se connecter</button>
       </div>
     </section>
 
-    <section id="checklist">
-      <h2>Checklist Avant-Chantier (HSE & Préparation)</h2>
-      <div id="checkItems"></div>
+    <!-- CHAPITRES -->
+    <section id="view-chapters" class="card view" hidden>
+      <h2>Chapitres du manuel</h2>
+      <div class="field">
+        <label for="chapterSelect">Choisir un chapitre</label>
+        <select id="chapterSelect"></select>
+      </div>
+      <div class="subtabs" role="tablist">
+        <button type="button" class="subtab active" data-sub="explications">Explications</button>
+        <button type="button" class="subtab" data-sub="theorie">Théorie</button>
+        <button type="button" class="subtab" data-sub="pratique">Pratique</button>
+      </div>
+      <div id="chapterBox" class="card" style="background:var(--surface-2);"></div>
     </section>
 
-    <section id="jury">
-      <h2>Enregistrement, Cotation (/100) & Décision du Jury</h2>
-      <div class="grid">
-        <div><label>Nom et Post-nom de l'apprenant</label><input id="appNom" placeholder="Ex. Kabongo Jean" /></div>
-        <div><label>Téléphone</label><input id="appTel" placeholder="+243 ..." /></div>
-        <div><label>Lieu / Session</label><input id="appLieu" placeholder="Kazumba — 15 jours" /></div>
+    <!-- GLOSSAIRE -->
+    <section id="view-glossary" class="card view" hidden>
+      <h2>Glossaire métier</h2>
+      <div class="field">
+        <label for="glossarySearch">Rechercher un terme</label>
+        <input id="glossarySearch" type="search" placeholder="Ex. Impression, Farinage, Rendement, RAL...">
       </div>
-      <div class="grid" style="margin-top:12px;">
-        <div><label>1. Sécurité & EPI (/15)</label><input id="n1" type="number" min="0" max="15" value="12" oninput="calcJury()" /></div>
-        <div><label>2. Préparation support (/25)</label><input id="n2" type="number" min="0" max="25" value="20" oninput="calcJury()" /></div>
-        <div><label>3. Teinte & rechampissage (/20)</label><input id="n3" type="number" min="0" max="20" value="16" oninput="calcJury()" /></div>
-        <div><label>4. Application & propreté (/25)</label><input id="n4" type="number" min="0" max="25" value="20" oninput="calcJury()" /></div>
-        <div><label>5. Métré & devis (/15)</label><input id="n5" type="number" min="0" max="15" value="12" oninput="calcJury()" /></div>
+      <div id="glossaryList"></div>
+    </section>
+
+    <!-- MÉTRÉ & DEVIS -->
+    <section id="view-metrics" class="card view" hidden>
+      <h2>Métré &amp; Devis (estimation peinture)</h2>
+      <div class="grid-2">
+        <div class="field">
+          <label for="mSurface">Surface nette (m²)</label>
+          <input id="mSurface" type="number" min="0" step="0.1" value="45">
+        </div>
+        <div class="field">
+          <label for="mLayers">Nombre de couches</label>
+          <input id="mLayers" type="number" min="1" max="6" value="2">
+        </div>
+        <div class="field">
+          <label for="mYield">Rendement moyen (m² / L)</label>
+          <input id="mYield" type="number" min="1" step="0.5" value="10">
+        </div>
+        <div class="field">
+          <label for="mLoss">Marge perte / reprises (%)</label>
+          <input id="mLoss" type="number" min="0" max="50" value="10">
+        </div>
       </div>
-      <div class="grid" style="margin-top:14px;">
-        <div class="kpi"><small>Note totale</small><strong id="noteTotal">80 / 100</strong></div>
-        <div class="kpi"><small>Mention</small><strong id="mentionOut">Bien</strong></div>
-        <div class="kpi"><small>Décision du jury</small><strong id="decisionOut">Admis</strong></div>
+      <div class="kpi">
+        <strong id="mResult">9.9 L nécessaires</strong>
+        <span id="mDetail">Surface cumulée : 90 m² • Marge : 10 %</span>
       </div>
-      <div style="margin-top:12px;">
-        <label>Observations & recommandations automatiques du formateur</label>
-        <textarea id="obsAuto" rows="4"></textarea>
+      <div class="row-actions">
+        <button type="button" class="btn-primary" id="btnSaveMetrics">Enregistrer l'estimation</button>
       </div>
-      <div class="row-actions no-print">
-        <button class="btn" onclick="saveApprenant()">Enregistrer l'apprenant</button>
-        <button class="btn secondary" onclick="calcJury()">Régénérer observation auto</button>
-        <button class="btn" onclick="window.print()">Imprimer fiche / palmarès</button>
+      <p id="metricsSavedMsg" class="muted"></p>
+    </section>
+
+    <!-- CHECKLIST CHANTIER -->
+    <section id="view-checklist" class="card view" hidden>
+      <h2>Checklist Chantier</h2>
+      <div id="checklistItems"></div>
+      <div class="row-actions">
+        <button type="button" id="btnResetChecklist">Réinitialiser la checklist</button>
       </div>
-      <table id="tableApprenants">
-        <thead><tr><th>Apprenant</th><th>Note</th><th>Mention</th><th>Décision</th></tr></thead>
-        <tbody></tbody>
-      </table>
+    </section>
+
+    <!-- ÉVALUATION & JURY -->
+    <section id="view-evaluation" class="card view" hidden>
+      <h2>Évaluation &amp; Jury</h2>
+      <div id="evalLocked" class="card" style="background:var(--surface-2);">
+        <span class="badge warn">Accès restreint</span>
+        <p>Connectez-vous avec le profil <strong>Formateur</strong> ou <strong>Membre du Jury</strong> pour saisir les notes.</p>
+        <button type="button" class="btn-primary" data-view="login">Aller à la connexion</button>
+      </div>
+      <div id="evalPanel" hidden>
+        <div class="grid-2">
+          <div class="field">
+            <label for="evalStudent">Apprenant</label>
+            <input id="evalStudent" type="text" placeholder="Nom complet">
+          </div>
+          <div class="field">
+            <label for="evalScore">Note pratique (/20)</label>
+            <input id="evalScore" type="number" min="0" max="20" step="0.5" value="15">
+          </div>
+        </div>
+        <div class="field">
+          <label for="evalComment">Observation du jury</label>
+          <textarea id="evalComment" rows="2" placeholder="Préparation du support, geste, sécurité..."></textarea>
+        </div>
+        <div class="row-actions">
+          <button type="button" class="btn-primary" id="btnAddEval">Ajouter la note</button>
+          <button type="button" id="btnExportEval">Copier le résumé jury</button>
+        </div>
+        <p id="evalMsg" class="muted"></p>
+        <table style="margin-top:12px;">
+          <thead><tr><th>Apprenant</th><th>Note</th><th>Observation</th></tr></thead>
+          <tbody id="evalBody"></tbody>
+        </table>
+      </div>
     </section>
   </main>
 
   <script>
-    const GLOSSAIRE_FALLBACK = [
-      { terme:"EPI", definition:"Masque respiratoire, lunettes de protection, gants et tablier." },
-      { terme:"Rechampissage", definition:"Peindre angles, bords et contours au pinceau rond avant le rouleau." },
-      { terme:"Passes croisées", definition:"Vertical, horizontal puis lissage léger vertical." },
-      { terme:"Rendement", definition:"Surface (m²) couverte par 1 litre en une couche." }
+    const CHAPTERS = [
+      {
+        days: "1–2",
+        module: "Hygiène, Sécurité & Outillage",
+        activities: "EPI, solvants, hauteur, pinceaux, rouleaux, spatules.",
+        explications: "Pourquoi la sécurité et le choix de l'outil conditionnent la qualité du rendu dès la première minute.",
+        theorie: "Port des EPI (masque adapté, gants, lunettes), aération, lecture des FDS, compatibilité solvant/eau.",
+        pratique: "Vérifier l'état des outils, installer le balisage et la protection du sol, nettoyer et ranger en fin de poste."
+      },
+      {
+        days: "3–5",
+        module: "Supports & Préparation",
+        activities: "Diagnostic (ciment, plâtre, bois, métal), grattage, enduit, ponçage.",
+        explications: "Aucune peinture durable ne tient sur un support friable, humide ou mal dépoussiéré.",
+        theorie: "Humidité résiduelle, cohésion du fond, temps de séchage des enduits, grains abrasifs.",
+        pratique: "Sonder, gratter les écailles, reboucher/lisser en passes croisées, poncer puis dépoussiérer."
+      },
+      {
+        days: "6–8",
+        module: "Impression, Colorimétrie & Mélanges",
+        activities: "Sous-couches, nuances, dosages, essais de teinte.",
+        explications: "Harmoniser la teinte sous éclairage naturel et artificiel avant de lancer tout le chantier.",
+        theorie: "Cercle chromatique, contrastes, opacité, homogénéisation et conservation des lots.",
+        pratique: "Appliquer l'impression fixatrice, réaliser des plaquettes tests, noter les proportions exactes."
+      },
+      {
+        days: "9–12",
+        module: "Application & Finitions",
+        activities: "Murs, plafonds, boiseries, ferronnerie, reprises.",
+        explications: "Maintenir une passe humide continue pour éviter les cordages et marques de reprise.",
+        theorie: "Croisement des passes, charge du rouleau, viscosité, température et hygrométrie ambiantes.",
+        pratique: "Réaliser les rechampis au pinceau, dérouler les passes au rouleau, contrôler en lumière rasante."
+      },
+      {
+        days: "13–15",
+        module: "Métré, Devis & Réception",
+        activities: "Calcul de quantités, chiffrage, levée de réserves, jury.",
+        explications: "Clôturer un chantier proprement : chiffres justifiés, surfaces nettes et client rassuré.",
+        theorie: "Calcul des surfaces nettes (déductions), rendements, marge de sécurité, procès-verbal de réception.",
+        pratique: "Établir un devis complet, passer la checklist finale, présenter l'ouvrage devant le jury."
+      }
     ];
-    let glossaireData = GLOSSAIRE_FALLBACK;
 
-    document.querySelectorAll("nav button").forEach(btn => {
-      btn.addEventListener("click", () => {
-        document.querySelectorAll("nav button").forEach(b => b.classList.remove("active"));
-        document.querySelectorAll("main section").forEach(s => s.classList.remove("active"));
-        btn.classList.add("active");
-        document.getElementById(btn.dataset.tab).classList.add("active");
+    const GLOSSARY = [
+      ["Impression", "Couche primaire destinée à fixer, réguler l'absorption ou favoriser l'accroche sur le support."],
+      ["Farinage", "Dégradation pulvérulente d'une ancienne peinture qui se détache au frottement de la main."],
+      ["Rechampi", "Trait de peinture précis réalisé au pinceau le long des angles, plinthes ou huisseries."],
+      ["Rendement", "Surface théorique couverte par un litre de produit (ex. 8 à 12 m²/L selon le support)."],
+      ["Lumière rasante", "Éclairage parallèle au mur permettant de détecter bosses, rayures et défauts d'enduit."]
+    ];
+
+    const CHECKLIST_DEFAULT = [
+      "EPI complets et vérifiés (gants, lunettes, protection respiratoire)",
+      "Sols, plinthes et menuiseries bâchés / masqués",
+      "Support sain, sec, dépoussiéré et sans farinage",
+      "Couche d'impression appliquée et sèche à cœur",
+      "Contrôle en lumière rasante effectué avant livraison"
+    ];
+
+    const STORAGE_KEYS = {
+      theme: "peintre_theme",
+      session: "peintre_session",
+      view: "peintre_last_view",
+      checklist: "peintre_checklist",
+      metrics: "peintre_metrics",
+      evals: "peintre_evals"
+    };
+
+    const drawer = document.getElementById("drawer");
+    const backdrop = document.getElementById("backdrop");
+    const btnHamburger = document.getElementById("btnHamburger");
+
+    function setDrawer(open) {
+      drawer.classList.toggle("open", open);
+      drawer.setAttribute("aria-hidden", String(!open));
+      backdrop.hidden = !open;
+      btnHamburger.setAttribute("aria-expanded", String(open));
+    }
+
+    btnHamburger.addEventListener("click", () => setDrawer(true));
+    document.getElementById("btnCloseDrawer").addEventListener("click", () => setDrawer(false));
+    backdrop.addEventListener("click", () => setDrawer(false));
+
+    let touchStartX = 0;
+    document.addEventListener("touchstart", (e) => {
+      touchStartX = e.changedTouches[0].clientX;
+    }, { passive: true });
+    document.addEventListener("touchend", (e) => {
+      const dx = e.changedTouches[0].clientX - touchStartX;
+      if (touchStartX < 30 && dx > 75) setDrawer(true);
+      if (drawer.classList.contains("open") && dx < -75) setDrawer(false);
+    }, { passive: true });
+
+    function getSession() {
+      try { return JSON.parse(localStorage.getItem(STORAGE_KEYS.session) || "null"); }
+      catch { return null; }
+    }
+
+    function updateSessionUI() {
+      const s = getSession();
+      const summary = document.getElementById("sessionSummary");
+      const topBtn = document.getElementById("btnTopLogin");
+      const evalLocked = document.getElementById("evalLocked");
+      const evalPanel = document.getElementById("evalPanel");
+
+      if (s && s.user) {
+        summary.textContent = `Connecté : ${s.user} (${s.role})`;
+        topBtn.textContent = s.role;
+      } else {
+        summary.textContent = "Mode invité (lecture)";
+        topBtn.textContent = "Connexion";
+      }
+
+      const canEval = s && (s.role === "formateur" || s.role === "jury");
+      evalLocked.hidden = Boolean(canEval);
+      evalPanel.hidden = !canEval;
+    }
+
+    function showView(name) {
+      document.querySelectorAll(".view").forEach(v => { v.hidden = v.id !== `view-${name}`; });
+      document.querySelectorAll(".drawer-nav button").forEach(b => {
+        b.classList.toggle("active", b.dataset.view === name);
       });
+      localStorage.setItem(STORAGE_KEYS.view, name);
+      setDrawer(false);
+      updateSessionUI();
+    }
+
+    document.querySelectorAll("[data-view]").forEach(btn => {
+      btn.addEventListener("click", () => showView(btn.dataset.view));
     });
 
-    fetch("../data/glossaire.json").then(r => r.ok ? r.json() : Promise.reject()).then(d => { glossaireData = d; renderGlossaire(); }).catch(() => renderGlossaire());
-    function renderGlossaire() {
-      const q = (document.getElementById("searchGlossaire").value || "").toLowerCase();
-      const rows = glossaireData.filter(x => x.terme.toLowerCase().includes(q) || x.definition.toLowerCase().includes(q));
-      document.getElementById("glossaireList").innerHTML = rows.map(x => `<p><strong>${x.terme} :</strong> ${x.definition}</p>`).join("");
+    // Thème
+    const savedTheme = localStorage.getItem(STORAGE_KEYS.theme) || "light";
+    document.documentElement.setAttribute("data-theme", savedTheme);
+    document.getElementById("btnTheme").addEventListener("click", () => {
+      const next = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
+      document.documentElement.setAttribute("data-theme", next);
+      localStorage.setItem(STORAGE_KEYS.theme, next);
+    });
+
+    // Réseau
+    function updateNetBadge() {
+      const el = document.getElementById("netBadge");
+      const online = navigator.onLine;
+      el.textContent = online ? "En ligne" : "Hors-ligne";
+      el.className = online ? "badge ok" : "badge warn";
+    }
+    window.addEventListener("online", updateNetBadge);
+    window.addEventListener("offline", updateNetBadge);
+    updateNetBadge();
+
+    // Connexion + œil mot de passe
+    const passInput = document.getElementById("passInput");
+    document.getElementById("toggleEye").addEventListener("click", () => {
+      const hidden = passInput.type === "password";
+      passInput.type = hidden ? "text" : "password";
+      document.getElementById("toggleEye").textContent = hidden ? "🙈" : "👁";
+    });
+
+    document.getElementById("loginForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const session = {
+        role: document.getElementById("roleSelect").value,
+        user: document.getElementById("userInput").value.trim(),
+        savedAt: new Date().toISOString()
+      };
+      if (document.getElementById("rememberCheck").checked) {
+        localStorage.setItem(STORAGE_KEYS.session, JSON.stringify(session));
+      }
+      document.getElementById("loginStatus").textContent = `Session active : ${session.user} (${session.role}).`;
+      updateSessionUI();
+      showView("chapters");
+    });
+
+    document.getElementById("btnLogout").addEventListener("click", () => {
+      localStorage.removeItem(STORAGE_KEYS.session);
+      document.getElementById("loginStatus").textContent = "Session déconnectée.";
+      updateSessionUI();
+      showView("home");
+    });
+
+    // Calendrier & Chapitres
+    const calendarBody = document.getElementById("calendarBody");
+    const chapterSelect = document.getElementById("chapterSelect");
+    let currentSub = "explications";
+
+    CHAPTERS.forEach((ch, idx) => {
+      calendarBody.insertAdjacentHTML("beforeend", `
+        <tr><td>${ch.days}</td><td>${ch.module}</td><td>${ch.activities}</td></tr>
+      `);
+      const opt = document.createElement("option");
+      opt.value = String(idx);
+      opt.textContent = `Jours ${ch.days} — ${ch.module}`;
+      chapterSelect.appendChild(opt);
+    });
+
+    function renderChapter() {
+      const ch = CHAPTERS[Number(chapterSelect.value) || 0];
+      document.getElementById("chapterBox").innerHTML = `
+        <span class="badge">Jours ${ch.days}</span>
+        <h3 style="margin:8px 0;">${ch.module}</h3>
+        <p>${ch[currentSub]}</p>
+      `;
+    }
+    chapterSelect.addEventListener("change", renderChapter);
+    document.querySelectorAll(".subtab").forEach(btn => {
+      btn.addEventListener("click", () => {
+        currentSub = btn.dataset.sub;
+        document.querySelectorAll(".subtab").forEach(b => b.classList.toggle("active", b === btn));
+        renderChapter();
+      });
+    });
+    renderChapter();
+
+    // Glossaire
+    function renderGlossary(filter = "") {
+      const q = filter.trim().toLowerCase();
+      const rows = GLOSSARY.filter(([t, d]) => !q || t.toLowerCase().includes(q) || d.toLowerCase().includes(q));
+      document.getElementById("glossaryList").innerHTML = rows.map(([t, d]) => `
+        <div class="check-row"><div><strong>${t}</strong><div class="muted">${d}</div></div></div>
+      `).join("") || `<p class="muted">Aucun terme trouvé.</p>`;
+    }
+    document.getElementById("glossarySearch").addEventListener("input", (e) => renderGlossary(e.target.value));
+    renderGlossary();
+
+    // Métré & Devis
+    const mSurface = document.getElementById("mSurface");
+    const mLayers = document.getElementById("mLayers");
+    const mYield = document.getElementById("mYield");
+    const mLoss = document.getElementById("mLoss");
+
+    function computeMetrics() {
+      const s = Math.max(0, Number(mSurface.value) || 0);
+      const l = Math.max(1, Number(mLayers.value) || 1);
+      const y = Math.max(0.5, Number(mYield.value) || 1);
+      const loss = Math.max(0, Number(mLoss.value) || 0);
+      const totalArea = s * l;
+      const liters = (totalArea / y) * (1 + loss / 100);
+      document.getElementById("mResult").textContent = `${liters.toFixed(1)} L nécessaires`;
+      document.getElementById("mDetail").textContent = `Surface cumulée : ${totalArea.toFixed(1)} m² • Marge : ${loss} %`;
+      return { s, l, y, loss, liters };
+    }
+    [mSurface, mLayers, mYield, mLoss].forEach(el => el.addEventListener("input", computeMetrics));
+
+    try {
+      const savedM = JSON.parse(localStorage.getItem(STORAGE_KEYS.metrics) || "null");
+      if (savedM) {
+        mSurface.value = savedM.s; mLayers.value = savedM.l; mYield.value = savedM.y; mLoss.value = savedM.loss;
+      }
+    } catch {}
+    computeMetrics();
+
+    document.getElementById("btnSaveMetrics").addEventListener("click", () => {
+      const data = computeMetrics();
+      localStorage.setItem(STORAGE_KEYS.metrics, JSON.stringify(data));
+      document.getElementById("metricsSavedMsg").textContent = "Estimation enregistrée sur l'appareil.";
+    });
+
+    // Checklist
+    let checks = [];
+    try { checks = JSON.parse(localStorage.getItem(STORAGE_KEYS.checklist) || "null"); } catch {}
+    if (!Array.isArray(checks) || checks.length !== CHECKLIST_DEFAULT.length) {
+      checks = CHECKLIST_DEFAULT.map(() => false);
     }
 
-    function calcDevis() {
-      const L = +document.getElementById("L").value || 0;
-      const l = +document.getElementById("l").value || 0;
-      const h = +document.getElementById("h").value || 0;
-      const ouv = +document.getElementById("ouv").value || 0;
-      const rend = Math.max(1, +document.getElementById("rend").value || 10);
-      const couches = Math.max(1, +document.getElementById("couches").value || 1);
-      const marge = (+document.getElementById("marge").value || 0) / 100;
-      const mo = +document.getElementById("mo").value || 0;
-      const surf = Math.max(0, (L + l) * 2 * h - ouv);
-      const litres = ((surf / rend) * couches) * (1 + marge);
-      document.getElementById("surfOut").textContent = surf.toFixed(1) + " m²";
-      document.getElementById("litresOut").textContent = litres.toFixed(1) + " L";
-      document.getElementById("totalOut").textContent = (mo + litres * 5000).toLocaleString("fr-FR");
-    }
-
-    const CHECK_LIST = [
-      "Port des EPI (masque, lunettes, gants, tablier)",
-      "Ventilation ouverte & courant coupé si nécessaire",
-      "Bâches et ruban de masquage posés",
-      "Grattage, rebouchage, ponçage & dépoussiérage faits",
-      "Sous-couche appliquée avant finition"
-    ];
     function renderChecklist() {
-      const saved = JSON.parse(localStorage.getItem("peintre_check") || "[]");
-      document.getElementById("checkItems").innerHTML = CHECK_LIST.map((txt, i) => `
-        <label style="display:flex;gap:8px;align-items:center;margin:8px 0;">
-          <input type="checkbox" ${saved.includes(i) ? "checked" : ""} onchange="toggleCheck(${i})" style="width:auto;" />
-          <span>${txt}</span>
-        </label>`).join("");
-    }
-    function toggleCheck(i) {
-      const saved = new Set(JSON.parse(localStorage.getItem("peintre_check") || "[]"));
-      saved.has(i) ? saved.delete(i) : saved.add(i);
-      localStorage.setItem("peintre_check", JSON.stringify([...saved]));
-    }
-
-    function calcJury() {
-      const n1 = Math.min(15, Math.max(0, +document.getElementById("n1").value || 0));
-      const n2 = Math.min(25, Math.max(0, +document.getElementById("n2").value || 0));
-      const n3 = Math.min(20, Math.max(0, +document.getElementById("n3").value || 0));
-      const n4 = Math.min(25, Math.max(0, +document.getElementById("n4").value || 0));
-      const n5 = Math.min(15, Math.max(0, +document.getElementById("n5").value || 0));
-      const total = n1 + n2 + n3 + n4 + n5;
-
-      let mention = "Insuffisant", decision = "Ajourné — Rattrapage requis", appr = "Lacunes importantes à combler.";
-      if (total >= 85) { mention = "Très Bien"; decision = "Admis avec félicitations du jury"; appr = "Maîtrise remarquable."; }
-      else if (total >= 70) { mention = "Bien"; decision = "Admis"; appr = "Très bon niveau pratique."; }
-      else if (total >= 55) { mention = "Assez Bien"; decision = "Admis"; appr = "Compétences acquises à consolider."; }
-      else if (total >= 50) { mention = "Passable"; decision = "Admis sous réserve"; appr = "Bases suffisantes avec encadrement."; }
-
-      const recos = [];
-      if (n1 < 11) recos.push("Renforcer le port des EPI et la sécurité.");
-      if (n2 < 18) recos.push("Améliorer l'enduisage, le ponçage et le dépoussiérage.");
-      if (n3 < 14) recos.push("Travailler le dosage des colorants et le rechampissage.");
-      if (n4 < 18) recos.push("Soigner les passes croisées et la propreté finale.");
-      if (n5 < 11) recos.push("Revoir le calcul des m², le rendement et le devis.");
-
-      document.getElementById("noteTotal").textContent = total + " / 100";
-      document.getElementById("mentionOut").textContent = mention;
-      document.getElementById("decisionOut").textContent = decision;
-      document.getElementById("obsAuto").value =
-        `Appréciation : ${appr}\nRecommandations : ${recos.length ? recos.join(" ") : "Maintenir ce niveau d'exigence sur les chantiers."}`;
-      return { total, mention, decision };
+      const box = document.getElementById("checklistItems");
+      box.innerHTML = CHECKLIST_DEFAULT.map((label, i) => `
+        <div class="check-row">
+          <input type="checkbox" id="chk-${i}" ${checks[i] ? "checked" : ""}>
+          <label for="chk-${i}">${label}</label>
+        </div>
+      `).join("");
+      CHECKLIST_DEFAULT.forEach((_, i) => {
+        document.getElementById(`chk-${i}`).addEventListener("change", (e) => {
+          checks[i] = e.target.checked;
+          localStorage.setItem(STORAGE_KEYS.checklist, JSON.stringify(checks));
+          updateChecklistKPI();
+        });
+      });
+      updateChecklistKPI();
     }
 
-    function saveApprenant() {
-      const nom = (document.getElementById("appNom").value || "").trim();
-      if (!nom) return alert("Veuillez saisir le nom de l'apprenant.");
-      const { total, mention, decision } = calcJury();
-      const list = JSON.parse(localStorage.getItem("peintre_apprenants") || "[]");
-      list.push({ nom, total, mention, decision });
-      list.sort((a, b) => a.nom.localeCompare(b.nom, "fr"));
-      localStorage.setItem("peintre_apprenants", JSON.stringify(list));
-      renderApprenants();
+    function updateChecklistKPI() {
+      const done = checks.filter(Boolean).length;
+      document.getElementById("kpiChecklist").textContent = `${done} / ${CHECKLIST_DEFAULT.length}`;
     }
 
-    function renderApprenants() {
-      const list = JSON.parse(localStorage.getItem("peintre_apprenants") || "[]");
-      document.querySelector("#tableApprenants tbody").innerHTML = list.map(a =>
-        `<tr><td>${a.nom}</td><td>${a.total}/100</td><td>${a.mention}</td><td>${a.decision}</td></tr>`
-      ).join("");
-    }
+    document.getElementById("btnResetChecklist").addEventListener("click", () => {
+      checks = CHECKLIST_DEFAULT.map(() => false);
+      localStorage.setItem(STORAGE_KEYS.checklist, JSON.stringify(checks));
+      renderChecklist();
+    });
+    renderChecklist();
 
-    if ("serviceWorker" in navigator) navigator.serviceWorker.register("./sw.js").catch(() => {});
-    calcDevis(); renderChecklist(); calcJury(); renderApprenants();
+    // Évaluation & Jury
+    let evals = [];
+    try { evals = JSON.parse(localStorage.getItem(STORAGE_KEYS.evals) || "[]"); } catch {}
+
+    function renderEvals() {
+      document.getElementById("evalBody").innerHTML = evals.map(r => `
+        <tr><td>${r.student}</td><td>${r.score} / 20</td><td>${r.comment || ""}</td></tr>
+      `).join("");
+    }
+    renderEvals();
+
+    document.getElementById("btnAddEval").addEventListener("click", () => {
+      const student = document.getElementById("evalStudent").value.trim();
+      const score = document.getElementById("evalScore").value;
+      const comment = document.getElementById("evalComment").value.trim();
+      if (!student) return;
+      evals.push({ student, score, comment });
+      localStorage.setItem(STORAGE_KEYS.evals, JSON.stringify(evals));
+      document.getElementById("evalStudent").value = "";
+      document.getElementById("evalComment").value = "";
+      renderEvals();
+      document.getElementById("evalMsg").textContent = "Note enregistrée.";
+    });
+
+    document.getElementById("btnExportEval").addEventListener("click", async () => {
+      const txt = evals.map(r => `- ${r.student} : ${r.score}/20 (${r.comment || "RAS"})`).join("\n") || "Aucune note.";
+      try {
+        await navigator.clipboard.writeText(txt);
+        document.getElementById("evalMsg").textContent = "Résumé copié dans le presse-papiers.";
+      } catch {
+        document.getElementById("evalMsg").textContent = txt;
+      }
+    });
+
+    updateSessionUI();
+    showView(localStorage.getItem(STORAGE_KEYS.view) || "home");
   </script>
 </body>
 </html>
