@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Peintre Pro — Compagnon & Formation</title>
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <meta name="theme-color" content="#1f4e79" />
+  <style>
+    :root { --bg:#f4f6f9; --card:#fff; --text:#1e293b; --muted:#64748b; --primary:#1f4e79; --accent:#d97706; --border:#cbd5e1; }
+    body.dark { --bg:#0f172a; --card:#1e293b; --text:#f1f5f9; --muted:#94a3b8; --primary:#38bdf8; --accent:#f59e0b; --border:#334155; }
+    * { box-sizing:border-box; font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif; }
+    body { margin:0; background:var(--bg); color:var(--text); }
+    header { background:var(--primary); color:#fff; padding:14px 18px; display:flex; flex-wrap:wrap; gap:10px; align-items:center; justify-content:space-between; }
+    header h1 { margin:0; font-size:1.15rem; }
+    nav { display:flex; flex-wrap:wrap; gap:6px; padding:10px 18px; background:var(--card); border-bottom:1px solid var(--border); }
+    nav button { border:1px solid var(--border); background:transparent; color:var(--text); padding:8px 12px; border-radius:8px; cursor:pointer; font-weight:600; }
+    nav button.active { background:var(--primary); color:#fff; border-color:var(--primary); }
+    main { max-width:1050px; margin:18px auto; padding:0 16px 40px; }
+    section { display:none; background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; }
+    section.active { display:block; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:12px; }
+    label { display:block; font-size:.85rem; color:var(--muted); margin-bottom:4px; }
+    input,select,textarea { width:100%; padding:9px 10px; border-radius:8px; border:1px solid var(--border); background:var(--bg); color:var(--text); }
+    .btn { background:var(--primary); color:#fff; border:none; padding:9px 14px; border-radius:8px; cursor:pointer; font-weight:600; }
+    .btn.secondary { background:var(--accent); }
+    .kpi { background:var(--bg); border:1px solid var(--border); border-radius:10px; padding:12px; }
+    .kpi strong { display:block; font-size:1.25rem; color:var(--primary); }
+    table { width:100%; border-collapse:collapse; margin-top:12px; font-size:.9rem; }
+    th,td { border:1px solid var(--border); padding:8px; text-align:left; }
+    .row-actions { display:flex; flex-wrap:wrap; gap:8px; margin-top:12px; }
+    @media print { header,nav,.no-print { display:none !important; } section { display:block !important; border:none; } }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>Peintre Pro — Compagnon & Formation</h1>
+      <small>Session 15 jours (90 h) • 20 apprenants • 30 % théorie / 70 % pratique</small>
+    </div>
+    <button class="btn no-print" onclick="document.body.classList.toggle('dark')">Thème clair/sombre</button>
+  </header>
+
+  <nav class="no-print">
+    <button class="active" data-tab="cours">Cours & Modules</button>
+    <button data-tab="glossaire">Glossaire</button>
+    <button data-tab="devis">Métré & Devis</button>
+    <button data-tab="checklist">Checklist Chantier</button>
+    <button data-tab="jury">Évaluation & Jury</button>
+  </nav>
+
+  <main>
+    <section id="cours" class="active">
+      <h2>Calendrier pédagogique (Jours 1–15)</h2>
+      <table>
+        <thead><tr><th>Jours</th><th>Module</th><th>Activités clés</th></tr></thead>
+        <tbody>
+          <tr><td>1–2</td><td>Hygiène, Sécurité & Outillage</td><td>EPI, solvants, hauteur, pinceaux, rouleaux, spatules.</td></tr>
+          <tr><td>3–5</td><td>Supports & Préparation</td><td>Diagnostic (ciment, plâtre, bois, métal), grattage, enduit, ponçage.</td></tr>
+          <tr><td>6–7</td><td>Produits & Colorimétrie</td><td>Acrylique, glycéro, sous-couches, cercle chromatique, dosage.</td></tr>
+          <tr><td>8–11</td><td>Techniques d'Application</td><td>Protection, rechampissage, passes croisées, bois & métal.</td></tr>
+          <tr><td>12–13</td><td>Peinture Décorative & Finitions</td><td>Ruban de masquage, effet éponge, contrôle qualité.</td></tr>
+          <tr><td>14</td><td>Métré, Devis & Entrepreneuriat</td><td>Calcul m², rendement, rédaction devis client.</td></tr>
+          <tr><td>15</td><td>Évaluation Finale</td><td>Pratique, test sécurité/devis, délibération et clôture.</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section id="glossaire">
+      <h2>Glossaire technique</h2>
+      <input id="searchGlossaire" placeholder="Rechercher un terme (ex. rechampissage, acrylique, EPI)..." oninput="renderGlossaire()" />
+      <div id="glossaireList" style="margin-top:12px;"></div>
+    </section>
+
+    <section id="devis">
+      <h2>Calculateur de métré & Devis</h2>
+      <div class="grid">
+        <div><label>Longueur (m)</label><input id="L" type="number" value="5" step="0.1" oninput="calcDevis()" /></div>
+        <div><label>Largeur (m)</label><input id="l" type="number" value="4" step="0.1" oninput="calcDevis()" /></div>
+        <div><label>Hauteur murs (m)</label><input id="h" type="number" value="2.8" step="0.1" oninput="calcDevis()" /></div>
+        <div><label>Ouvertures à déduire (m²)</label><input id="ouv" type="number" value="3" step="0.1" oninput="calcDevis()" /></div>
+        <div><label>Rendement (m²/L)</label><input id="rend" type="number" value="10" step="0.5" oninput="calcDevis()" /></div>
+        <div><label>Nombre de couches</label><input id="couches" type="number" value="2" min="1" oninput="calcDevis()" /></div>
+        <div><label>Marge sécurité (%)</label><input id="marge" type="number" value="10" min="0" max="30" oninput="calcDevis()" /></div>
+        <div><label>Main-d'œuvre (forfait)</label><input id="mo" type="number" value="50000" step="1000" oninput="calcDevis()" /></div>
+      </div>
+      <div class="grid" style="margin-top:14px;">
+        <div class="kpi"><small>Surface murs</small><strong id="surfOut">0 m²</strong></div>
+        <div class="kpi"><small>Litres (avec marge)</small><strong id="litresOut">0 L</strong></div>
+        <div class="kpi"><small>Total estimé</small><strong id="totalOut">0</strong></div>
+      </div>
+      <div class="row-actions no-print">
+        <button class="btn" onclick="window.print()">Imprimer / PDF</button>
+      </div>
+    </section>
+
+    <section id="checklist">
+      <h2>Checklist Avant-Chantier (HSE & Préparation)</h2>
+      <div id="checkItems"></div>
+    </section>
+
+    <section id="jury">
+      <h2>Enregistrement, Cotation (/100) & Décision du Jury</h2>
+      <div class="grid">
+        <div><label>Nom et Post-nom de l'apprenant</label><input id="appNom" placeholder="Ex. Kabongo Jean" /></div>
+        <div><label>Téléphone</label><input id="appTel" placeholder="+243 ..." /></div>
+        <div><label>Lieu / Session</label><input id="appLieu" placeholder="Kazumba — 15 jours" /></div>
+      </div>
+      <div class="grid" style="margin-top:12px;">
+        <div><label>1. Sécurité & EPI (/15)</label><input id="n1" type="number" min="0" max="15" value="12" oninput="calcJury()" /></div>
+        <div><label>2. Préparation support (/25)</label><input id="n2" type="number" min="0" max="25" value="20" oninput="calcJury()" /></div>
+        <div><label>3. Teinte & rechampissage (/20)</label><input id="n3" type="number" min="0" max="20" value="16" oninput="calcJury()" /></div>
+        <div><label>4. Application & propreté (/25)</label><input id="n4" type="number" min="0" max="25" value="20" oninput="calcJury()" /></div>
+        <div><label>5. Métré & devis (/15)</label><input id="n5" type="number" min="0" max="15" value="12" oninput="calcJury()" /></div>
+      </div>
+      <div class="grid" style="margin-top:14px;">
+        <div class="kpi"><small>Note totale</small><strong id="noteTotal">80 / 100</strong></div>
+        <div class="kpi"><small>Mention</small><strong id="mentionOut">Bien</strong></div>
+        <div class="kpi"><small>Décision du jury</small><strong id="decisionOut">Admis</strong></div>
+      </div>
+      <div style="margin-top:12px;">
+        <label>Observations & recommandations automatiques du formateur</label>
+        <textarea id="obsAuto" rows="4"></textarea>
+      </div>
+      <div class="row-actions no-print">
+        <button class="btn" onclick="saveApprenant()">Enregistrer l'apprenant</button>
+        <button class="btn secondary" onclick="calcJury()">Régénérer observation auto</button>
+        <button class="btn" onclick="window.print()">Imprimer fiche / palmarès</button>
+      </div>
+      <table id="tableApprenants">
+        <thead><tr><th>Apprenant</th><th>Note</th><th>Mention</th><th>Décision</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </section>
+  </main>
+
+  <script>
+    const GLOSSAIRE_FALLBACK = [
+      { terme:"EPI", definition:"Masque respiratoire, lunettes de protection, gants et tablier." },
+      { terme:"Rechampissage", definition:"Peindre angles, bords et contours au pinceau rond avant le rouleau." },
+      { terme:"Passes croisées", definition:"Vertical, horizontal puis lissage léger vertical." },
+      { terme:"Rendement", definition:"Surface (m²) couverte par 1 litre en une couche." }
+    ];
+    let glossaireData = GLOSSAIRE_FALLBACK;
+
+    document.querySelectorAll("nav button").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("nav button").forEach(b => b.classList.remove("active"));
+        document.querySelectorAll("main section").forEach(s => s.classList.remove("active"));
+        btn.classList.add("active");
+        document.getElementById(btn.dataset.tab).classList.add("active");
+      });
+    });
+
+    fetch("../data/glossaire.json").then(r => r.ok ? r.json() : Promise.reject()).then(d => { glossaireData = d; renderGlossaire(); }).catch(() => renderGlossaire());
+    function renderGlossaire() {
+      const q = (document.getElementById("searchGlossaire").value || "").toLowerCase();
+      const rows = glossaireData.filter(x => x.terme.toLowerCase().includes(q) || x.definition.toLowerCase().includes(q));
+      document.getElementById("glossaireList").innerHTML = rows.map(x => `<p><strong>${x.terme} :</strong> ${x.definition}</p>`).join("");
+    }
+
+    function calcDevis() {
+      const L = +document.getElementById("L").value || 0;
+      const l = +document.getElementById("l").value || 0;
+      const h = +document.getElementById("h").value || 0;
+      const ouv = +document.getElementById("ouv").value || 0;
+      const rend = Math.max(1, +document.getElementById("rend").value || 10);
+      const couches = Math.max(1, +document.getElementById("couches").value || 1);
+      const marge = (+document.getElementById("marge").value || 0) / 100;
+      const mo = +document.getElementById("mo").value || 0;
+      const surf = Math.max(0, (L + l) * 2 * h - ouv);
+      const litres = ((surf / rend) * couches) * (1 + marge);
+      document.getElementById("surfOut").textContent = surf.toFixed(1) + " m²";
+      document.getElementById("litresOut").textContent = litres.toFixed(1) + " L";
+      document.getElementById("totalOut").textContent = (mo + litres * 5000).toLocaleString("fr-FR");
+    }
+
+    const CHECK_LIST = [
+      "Port des EPI (masque, lunettes, gants, tablier)",
+      "Ventilation ouverte & courant coupé si nécessaire",
+      "Bâches et ruban de masquage posés",
+      "Grattage, rebouchage, ponçage & dépoussiérage faits",
+      "Sous-couche appliquée avant finition"
+    ];
+    function renderChecklist() {
+      const saved = JSON.parse(localStorage.getItem("peintre_check") || "[]");
+      document.getElementById("checkItems").innerHTML = CHECK_LIST.map((txt, i) => `
+        <label style="display:flex;gap:8px;align-items:center;margin:8px 0;">
+          <input type="checkbox" ${saved.includes(i) ? "checked" : ""} onchange="toggleCheck(${i})" style="width:auto;" />
+          <span>${txt}</span>
+        </label>`).join("");
+    }
+    function toggleCheck(i) {
+      const saved = new Set(JSON.parse(localStorage.getItem("peintre_check") || "[]"));
+      saved.has(i) ? saved.delete(i) : saved.add(i);
+      localStorage.setItem("peintre_check", JSON.stringify([...saved]));
+    }
+
+    function calcJury() {
+      const n1 = Math.min(15, Math.max(0, +document.getElementById("n1").value || 0));
+      const n2 = Math.min(25, Math.max(0, +document.getElementById("n2").value || 0));
+      const n3 = Math.min(20, Math.max(0, +document.getElementById("n3").value || 0));
+      const n4 = Math.min(25, Math.max(0, +document.getElementById("n4").value || 0));
+      const n5 = Math.min(15, Math.max(0, +document.getElementById("n5").value || 0));
+      const total = n1 + n2 + n3 + n4 + n5;
+
+      let mention = "Insuffisant", decision = "Ajourné — Rattrapage requis", appr = "Lacunes importantes à combler.";
+      if (total >= 85) { mention = "Très Bien"; decision = "Admis avec félicitations du jury"; appr = "Maîtrise remarquable."; }
+      else if (total >= 70) { mention = "Bien"; decision = "Admis"; appr = "Très bon niveau pratique."; }
+      else if (total >= 55) { mention = "Assez Bien"; decision = "Admis"; appr = "Compétences acquises à consolider."; }
+      else if (total >= 50) { mention = "Passable"; decision = "Admis sous réserve"; appr = "Bases suffisantes avec encadrement."; }
+
+      const recos = [];
+      if (n1 < 11) recos.push("Renforcer le port des EPI et la sécurité.");
+      if (n2 < 18) recos.push("Améliorer l'enduisage, le ponçage et le dépoussiérage.");
+      if (n3 < 14) recos.push("Travailler le dosage des colorants et le rechampissage.");
+      if (n4 < 18) recos.push("Soigner les passes croisées et la propreté finale.");
+      if (n5 < 11) recos.push("Revoir le calcul des m², le rendement et le devis.");
+
+      document.getElementById("noteTotal").textContent = total + " / 100";
+      document.getElementById("mentionOut").textContent = mention;
+      document.getElementById("decisionOut").textContent = decision;
+      document.getElementById("obsAuto").value =
+        `Appréciation : ${appr}\nRecommandations : ${recos.length ? recos.join(" ") : "Maintenir ce niveau d'exigence sur les chantiers."}`;
+      return { total, mention, decision };
+    }
+
+    function saveApprenant() {
+      const nom = (document.getElementById("appNom").value || "").trim();
+      if (!nom) return alert("Veuillez saisir le nom de l'apprenant.");
+      const { total, mention, decision } = calcJury();
+      const list = JSON.parse(localStorage.getItem("peintre_apprenants") || "[]");
+      list.push({ nom, total, mention, decision });
+      list.sort((a, b) => a.nom.localeCompare(b.nom, "fr"));
+      localStorage.setItem("peintre_apprenants", JSON.stringify(list));
+      renderApprenants();
+    }
+
+    function renderApprenants() {
+      const list = JSON.parse(localStorage.getItem("peintre_apprenants") || "[]");
+      document.querySelector("#tableApprenants tbody").innerHTML = list.map(a =>
+        `<tr><td>${a.nom}</td><td>${a.total}/100</td><td>${a.mention}</td><td>${a.decision}</td></tr>`
+      ).join("");
+    }
+
+    if ("serviceWorker" in navigator) navigator.serviceWorker.register("./sw.js").catch(() => {});
+    calcDevis(); renderChecklist(); calcJury(); renderApprenants();
+  </script>
+</body>
+</html>
