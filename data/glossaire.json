@@ -1,1 +1,99 @@
+[
+  {
+    "terme": "Abrasif (papier de verre)",
+    "definition": "Papier recouvert de grains durs qui sert à frotter (poncer) une surface pour la rendre lisse avant de peindre. Plus le chiffre du grain est petit (ex. 80), plus il est rugueux ; plus il est grand (ex. 180), plus il est fin."
+  },
+  {
+    "terme": "Acrylique (peinture à l'eau)",
+    "definition": "Peinture diluée à l'eau, à séchage rapide et à faible odeur. Facile à nettoyer à l'eau, elle est surtout utilisée pour les murs et plafonds intérieurs."
+  },
+  {
+    "terme": "Antirouille",
+    "definition": "Peinture spéciale de protection appliquée sur le métal nu avant la peinture de finition pour empêcher l'apparition de la rouille."
+  },
+  {
+    "terme": "Cercle chromatique",
+    "definition": "Schéma rond qui classe les couleurs (primaires, secondaires) et montre comment les mélanger pour créer de nouvelles teintes."
+  },
+  {
+    "terme": "Colorimétrie",
+    "definition": "Art et technique de mélanger et de doser les couleurs et colorants afin d'obtenir une teinte précise."
+  },
+  {
+    "terme": "Dégraisser",
+    "definition": "Nettoyer une surface pour enlever toute trace de graisse, d'huile ou de saleté afin que la peinture accroche bien."
+  },
+  {
+    "terme": "Devis",
+    "definition": "Document écrit remis au client avant le début des travaux, détaillant le travail prévu, les quantités de matériaux, le coût total et les délais."
+  },
+  {
+    "terme": "Diluant (ex. white-spirit)",
+    "definition": "Liquide utilisé pour rendre une peinture à l'huile (glycéro) plus fluide ou pour nettoyer les pinceaux et rouleaux après usage."
+  },
+  {
+    "terme": "Enduit (rebouchage / lissage)",
+    "definition": "Pâte blanche ou grise utilisée avec une spatule pour boucher les trous et fissures (rebouchage) ou pour rendre un mur parfaitement lisse (lissage)."
+  },
+  {
+    "terme": "EPI (Équipement de Protection Individuelle)",
+    "definition": "Ensemble des protections portées par le peintre pour travailler en sécurité : masque respiratoire, lunettes de protection, gants et tablier."
+  },
+  {
+    "terme": "Glycéro (peinture à l'huile)",
+    "definition": "Peinture très résistante et lessivable, mais avec une forte odeur. Elle sèche plus lentement et nécessite du white-spirit pour nettoyer les outils."
+  },
+  {
+    "terme": "Laque / Laqué",
+    "definition": "Peinture de finition très lisse, brillante ou satinée, très résistante aux chocs et à l'eau, souvent appliquée sur le bois et le métal."
+  },
+  {
+    "terme": "Lessivable",
+    "definition": "Se dit d'une peinture sèche qui peut être nettoyée avec une éponge humide et de l'eau savonneuse sans s'abîmer."
+  },
+  {
+    "terme": "Lumière rasante",
+    "definition": "Lumière (naturelle ou d'une lampe) éclairant un mur presque de côté, ce qui permet de voir immédiatement les défauts, les bosses ou les manques de peinture."
+  },
+  {
+    "terme": "Manchon (rouleau)",
+    "definition": "Partie en poils ou en mousse qui s'enfile sur la monture métallique du rouleau pour appliquer la peinture."
+  },
+  {
+    "terme": "Mat / Satiné / Brillant",
+    "definition": "Aspects de la peinture une fois sèche : Mat (ne brille pas, cache les défauts), Satiné (léger reflet doux, résistant), Brillant (très réfléchissant, met en valeur boiseries et métaux)."
+  },
+  {
+    "terme": "Métré",
+    "definition": "Mesure des dimensions (longueur, largeur, hauteur) des murs et plafonds pour calculer la surface en mètres carrés (m²) et estimer la peinture nécessaire."
+  },
+  {
+    "terme": "Passes croisées",
+    "definition": "Méthode d'application au rouleau : passer d'abord verticalement, puis croiser horizontalement, puis lisser légèrement verticalement pour un résultat uniforme."
+  },
+  {
+    "terme": "Primaire d'accrochage (sous-couche)",
+    "definition": "Première couche de peinture spéciale appliquée avant la finition pour permettre à la peinture finale de bien coller et d'avoir une couleur uniforme."
+  },
+  {
+    "terme": "Queue de morue",
+    "definition": "Pinceau plat à poils courts, très pratique pour les boiseries, les retouches et les petites surfaces."
+  },
+  {
+    "terme": "Rechampissage",
+    "definition": "Opération qui consiste à peindre avec précision les angles, les bords de plafond et les tours de portes ou de prises au pinceau rond avant de passer le rouleau."
+  },
+  {
+    "terme": "Rendement",
+    "definition": "Surface (en m²) qu'un litre de peinture peut couvrir en une seule couche. Cette information est toujours écrite sur le pot."
+  },
+  {
+    "terme": "Solvant",
+    "definition": "Liquide (comme l'eau pour l'acrylique ou le white-spirit pour la glycéro) qui sert à dissoudre ou diluer la peinture."
+  },
+  {
+    "terme": "Support",
+    "definition": "Surface sur laquelle on va travailler et appliquer la peinture : mur en ciment, plâtre, bois ou métal."
+  }
+]
 
