@@ -1,0 +1,22 @@
+{
+  "name": "Peintre Pro — Compagnon & Formation",
+  "short_name": "Peintre Pro",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f4f6f9",
+  "theme_color": "#1f4e78",
+  "lang": "fr",
+  "icons": [
+    {
+      "src": "../assets/images/fig-01-epi.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "../assets/images/fig-01-epi.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
