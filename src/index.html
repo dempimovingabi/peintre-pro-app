@@ -4,6 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Peintre Pro — Compagnon & Formation</title>
+  <link rel="manifest" href="./manifest.json">
   <style>
     :root {
       --bg: #f4f6f9;
@@ -17,6 +18,8 @@
       --ok: #1e7e34;
       --warn: #9a5b00;
       --radius: 12px;
+      --print-font: Georgia, serif;
+      --print-size: 14pt;
     }
     html[data-theme="dark"] {
       --bg: #0f1720;
@@ -53,11 +56,8 @@
     .topbar-left { display: flex; align-items: center; gap: 10px; }
     .topbar-title { font-weight: 700; font-size: 16px; }
     .topbar-sub { font-size: 12px; opacity: 0.9; }
-    .topbar-actions { display: flex; align-items: center; gap: 6px; }
-    button, input, select, textarea {
-      font: inherit;
-      color: inherit;
-    }
+    .topbar-actions { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    button, input, select, textarea { font: inherit; color: inherit; }
     button {
       cursor: pointer;
       border: 1px solid var(--border);
@@ -108,16 +108,8 @@
     .drawer.open { transform: translateX(0); }
     .drawer-head { display: flex; justify-content: space-between; align-items: center; }
     .drawer-nav { display: flex; flex-direction: column; gap: 6px; }
-    .drawer-nav button {
-      text-align: left;
-      background: var(--surface-2);
-      border-color: transparent;
-    }
-    .drawer-nav button.active {
-      background: var(--primary);
-      color: var(--primary-text);
-      font-weight: 600;
-    }
+    .drawer-nav button { text-align: left; background: var(--surface-2); border-color: transparent; }
+    .drawer-nav button.active { background: var(--primary); color: var(--primary-text); font-weight: 600; }
     .container {
       max-width: 920px;
       margin: 0 auto;
@@ -164,7 +156,42 @@
     .check-row input { width: auto; }
     .row-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
     .muted { color: var(--muted); font-size: 14px; }
+    .pv-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .pv-row {
+      display: grid;
+      grid-template-columns: 34px 1fr 78px;
+      gap: 6px;
+      align-items: center;
+      padding: 6px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--surface-2);
+    }
+    .pv-row input { padding: 6px 8px; }
+    .pv-obs { grid-column: 1 / -1; }
+    .print-sheet { display: none; }
     [hidden] { display: none !important; }
+
+    @media print {
+      .topbar, .drawer, .backdrop, .container, .row-actions, .subtabs, .no-print {
+        display: none !important;
+      }
+      .print-sheet {
+        display: block !important;
+        font-family: var(--print-font, Georgia, serif);
+        font-size: var(--print-size, 14pt);
+        color: #000;
+        background: #fff;
+        padding: 12mm;
+      }
+      .print-sheet table { width: 100%; border-collapse: collapse; margin-top: 12px; }
+      .print-sheet th, .print-sheet td { border: 1px solid #222; padding: 6px 8px; text-align: left; }
+    }
   </style>
 </head>
 <body>
@@ -205,7 +232,6 @@
   </aside>
 
   <main class="container">
-    <!-- ACCUEIL -->
     <section id="view-home" class="card view">
       <h2>Accueil — Compagnon de formation</h2>
       <p class="muted">Application de terrain conçue pour fonctionner hors-ligne pendant la session de peinture et finitions.</p>
@@ -227,7 +253,6 @@
       </table>
     </section>
 
-    <!-- CONNEXION -->
     <section id="view-login" class="card view" hidden>
       <h2>Connexion de session</h2>
       <p class="muted">Authentification locale (hors-ligne). Les profils <strong>Formateur</strong> et <strong>Jury</strong> débloquent la saisie d'évaluation.</p>
@@ -263,7 +288,6 @@
       <p id="loginStatus" class="muted" style="margin-top:10px;"></p>
     </section>
 
-    <!-- TUTORIEL -->
     <section id="view-tutorial" class="card view" hidden>
       <h2>Tutoriel rapide (prise en main)</h2>
       <ol>
@@ -278,7 +302,6 @@
       </div>
     </section>
 
-    <!-- CHAPITRES -->
     <section id="view-chapters" class="card view" hidden>
       <h2>Chapitres du manuel</h2>
       <div class="field">
@@ -293,7 +316,6 @@
       <div id="chapterBox" class="card" style="background:var(--surface-2);"></div>
     </section>
 
-    <!-- GLOSSAIRE -->
     <section id="view-glossary" class="card view" hidden>
       <h2>Glossaire métier</h2>
       <div class="field">
@@ -303,7 +325,6 @@
       <div id="glossaryList"></div>
     </section>
 
-    <!-- MÉTRÉ & DEVIS -->
     <section id="view-metrics" class="card view" hidden>
       <h2>Métré &amp; Devis (estimation peinture)</h2>
       <div class="grid-2">
@@ -334,7 +355,6 @@
       <p id="metricsSavedMsg" class="muted"></p>
     </section>
 
-    <!-- CHECKLIST CHANTIER -->
     <section id="view-checklist" class="card view" hidden>
       <h2>Checklist Chantier</h2>
       <div id="checklistItems"></div>
@@ -343,7 +363,6 @@
       </div>
     </section>
 
-    <!-- ÉVALUATION & JURY -->
     <section id="view-evaluation" class="card view" hidden>
       <h2>Évaluation &amp; Jury</h2>
       <div id="evalLocked" class="card" style="background:var(--surface-2);">
@@ -375,9 +394,45 @@
           <thead><tr><th>Apprenant</th><th>Note</th><th>Observation</th></tr></thead>
           <tbody id="evalBody"></tbody>
         </table>
+
+        <hr style="margin:18px 0; border:0; border-top:1px solid var(--border);">
+        <h3>Options d'impression (12 polices &amp; taille jusqu'à 24)</h3>
+        <div class="grid-2">
+          <div class="field">
+            <label for="printFontSelect">Police d'impression (12 choix)</label>
+            <select id="printFontSelect"></select>
+          </div>
+          <div class="field">
+            <label for="printSizeSelect">Taille de police (12 à 24 pt)</label>
+            <select id="printSizeSelect"></select>
+          </div>
+        </div>
+
+        <h3>Procès-verbal de fin de session (20 apprenants)</h3>
+        <div class="grid-2">
+          <div class="field">
+            <label for="pvSessionTitle">Intitulé de session / Zone</label>
+            <input id="pvSessionTitle" type="text" value="Peinture & Finitions — Session 15 jours (90 h)">
+          </div>
+          <div class="field">
+            <label for="pvJuryPresident">Président / Formateur jury</label>
+            <input id="pvJuryPresident" type="text" placeholder="Nom du formateur / jury">
+          </div>
+        </div>
+
+        <div id="pvRoster" class="pv-grid"></div>
+
+        <div class="row-actions">
+          <button type="button" class="btn-primary" id="btnPrintPV">Imprimer le procès-verbal</button>
+          <button type="button" id="btnExportPVTxt">Exporter PV (.txt)</button>
+          <button type="button" id="btnCopyPVTxt">Copier PV texte</button>
+        </div>
+        <p id="pvMsg" class="muted"></p>
       </div>
     </section>
   </main>
+
+  <section id="printSheet" class="print-sheet" aria-hidden="true"></section>
 
   <script>
     const CHAPTERS = [
@@ -439,13 +494,32 @@
       "Contrôle en lumière rasante effectué avant livraison"
     ];
 
+    const PRINT_FONTS = [
+      ["Georgia, serif", "Georgia (Serif classique)"],
+      ["Times New Roman, Times, serif", "Times New Roman"],
+      ["Garamond, serif", "Garamond"],
+      ["Palatino Linotype, Book Antiqua, Palatino, serif", "Palatino"],
+      ["Arial, Helvetica, sans-serif", "Arial"],
+      ["Helvetica, Arial, sans-serif", "Helvetica"],
+      ["Verdana, Geneva, sans-serif", "Verdana"],
+      ["Tahoma, Geneva, sans-serif", "Tahoma"],
+      ["Trebuchet MS, sans-serif", "Trebuchet MS"],
+      ["Segoe UI, Roboto, sans-serif", "Segoe UI / Sans système"],
+      ["Calibri, sans-serif", "Calibri"],
+      ["Courier New, Courier, monospace", "Courier New (Monospace)"]
+    ];
+
     const STORAGE_KEYS = {
       theme: "peintre_theme",
       session: "peintre_session",
       view: "peintre_last_view",
       checklist: "peintre_checklist",
       metrics: "peintre_metrics",
-      evals: "peintre_evals"
+      evals: "peintre_evals",
+      font: "peintre_print_font",
+      size: "peintre_print_size",
+      pv: "peintre_pv_20",
+      meta: "peintre_pv_meta"
     };
 
     const drawer = document.getElementById("drawer");
@@ -464,9 +538,7 @@
     backdrop.addEventListener("click", () => setDrawer(false));
 
     let touchStartX = 0;
-    document.addEventListener("touchstart", (e) => {
-      touchStartX = e.changedTouches[0].clientX;
-    }, { passive: true });
+    document.addEventListener("touchstart", (e) => { touchStartX = e.changedTouches[0].clientX; }, { passive: true });
     document.addEventListener("touchend", (e) => {
       const dx = e.changedTouches[0].clientX - touchStartX;
       if (touchStartX < 30 && dx > 75) setDrawer(true);
@@ -512,7 +584,6 @@
       btn.addEventListener("click", () => showView(btn.dataset.view));
     });
 
-    // Thème
     const savedTheme = localStorage.getItem(STORAGE_KEYS.theme) || "light";
     document.documentElement.setAttribute("data-theme", savedTheme);
     document.getElementById("btnTheme").addEventListener("click", () => {
@@ -521,7 +592,6 @@
       localStorage.setItem(STORAGE_KEYS.theme, next);
     });
 
-    // Réseau
     function updateNetBadge() {
       const el = document.getElementById("netBadge");
       const online = navigator.onLine;
@@ -532,7 +602,6 @@
     window.addEventListener("offline", updateNetBadge);
     updateNetBadge();
 
-    // Connexion + œil mot de passe
     const passInput = document.getElementById("passInput");
     document.getElementById("toggleEye").addEventListener("click", () => {
       const hidden = passInput.type === "password";
@@ -562,7 +631,6 @@
       showView("home");
     });
 
-    // Calendrier & Chapitres
     const calendarBody = document.getElementById("calendarBody");
     const chapterSelect = document.getElementById("chapterSelect");
     let currentSub = "explications";
@@ -595,7 +663,6 @@
     });
     renderChapter();
 
-    // Glossaire
     function renderGlossary(filter = "") {
       const q = filter.trim().toLowerCase();
       const rows = GLOSSARY.filter(([t, d]) => !q || t.toLowerCase().includes(q) || d.toLowerCase().includes(q));
@@ -606,7 +673,6 @@
     document.getElementById("glossarySearch").addEventListener("input", (e) => renderGlossary(e.target.value));
     renderGlossary();
 
-    // Métré & Devis
     const mSurface = document.getElementById("mSurface");
     const mLayers = document.getElementById("mLayers");
     const mYield = document.getElementById("mYield");
@@ -639,7 +705,6 @@
       document.getElementById("metricsSavedMsg").textContent = "Estimation enregistrée sur l'appareil.";
     });
 
-    // Checklist
     let checks = [];
     try { checks = JSON.parse(localStorage.getItem(STORAGE_KEYS.checklist) || "null"); } catch {}
     if (!Array.isArray(checks) || checks.length !== CHECKLIST_DEFAULT.length) {
@@ -676,7 +741,6 @@
     });
     renderChecklist();
 
-    // Évaluation & Jury
     let evals = [];
     try { evals = JSON.parse(localStorage.getItem(STORAGE_KEYS.evals) || "[]"); } catch {}
 
@@ -710,13 +774,168 @@
       }
     });
 
-    updateSessionUI();
-    showView(localStorage.getItem(STORAGE_KEYS.view) || "home");
-        if ("serviceWorker" in navigator) {
+    // Options d'impression (12 polices & taille jusqu'à 24 pt)
+    const printFontSelect = document.getElementById("printFontSelect");
+    const printSizeSelect = document.getElementById("printSizeSelect");
+    PRINT_FONTS.forEach(([cssVal, label]) => {
+      const opt = document.createElement("option");
+      opt.value = cssVal;
+      opt.textContent = label;
+      printFontSelect.appendChild(opt);
+    });
+    for (let pt = 12; pt <= 24; pt += 2) {
+      const opt = document.createElement("option");
+      opt.value = String(pt);
+      opt.textContent = `${pt} pt`;
+      printSizeSelect.appendChild(opt);
+    }
+    printFontSelect.value = localStorage.getItem(STORAGE_KEYS.font) || PRINT_FONTS[0][0];
+    printSizeSelect.value = localStorage.getItem(STORAGE_KEYS.size) || "14";
+
+    function applyPrintStyle() {
+      const font = printFontSelect.value;
+      const size = Number(printSizeSelect.value) || 14;
+      document.documentElement.style.setProperty("--print-font", font);
+      document.documentElement.style.setProperty("--print-size", `${size}pt`);
+      localStorage.setItem(STORAGE_KEYS.font, font);
+      localStorage.setItem(STORAGE_KEYS.size, String(size));
+    }
+    printFontSelect.addEventListener("change", applyPrintStyle);
+    printSizeSelect.addEventListener("change", applyPrintStyle);
+    applyPrintStyle();
+
+    // Procès-verbal (20 apprenants)
+    const pvSessionTitle = document.getElementById("pvSessionTitle");
+    const pvJuryPresident = document.getElementById("pvJuryPresident");
+    const pvRoster = document.getElementById("pvRoster");
+
+    let pvStudents = [];
+    try { pvStudents = JSON.parse(localStorage.getItem(STORAGE_KEYS.pv) || "[]"); } catch {}
+    if (!Array.isArray(pvStudents) || pvStudents.length !== 20) {
+      pvStudents = Array.from({ length: 20 }, (_, i) => ({
+        name: `Apprenant ${String(i + 1).padStart(2, "0")}`,
+        score: "",
+        obs: ""
+      }));
+    }
+
+    try {
+      const meta = JSON.parse(localStorage.getItem(STORAGE_KEYS.meta) || "null");
+      if (meta) {
+        if (meta.title) pvSessionTitle.value = meta.title;
+        if (meta.president) pvJuryPresident.value = meta.president;
+      }
+    } catch {}
+
+    function savePV() {
+      localStorage.setItem(STORAGE_KEYS.pv, JSON.stringify(pvStudents));
+      localStorage.setItem(STORAGE_KEYS.meta, JSON.stringify({
+        title: pvSessionTitle.value.trim(),
+        president: pvJuryPresident.value.trim()
+      }));
+    }
+
+    function renderPVRoster() {
+      pvRoster.innerHTML = pvStudents.map((st, idx) => `
+        <div class="pv-row">
+          <strong>${idx + 1}.</strong>
+          <input type="text" data-pv-idx="${idx}" data-field="name" value="${st.name.replace(/"/g, "&quot;")}" aria-label="Nom apprenant ${idx + 1}">
+          <input type="number" min="0" max="20" step="0.5" data-pv-idx="${idx}" data-field="score" value="${st.score}" placeholder="/20" aria-label="Note apprenant ${idx + 1}">
+          <input type="text" class="pv-obs" data-pv-idx="${idx}" data-field="obs" value="${st.obs.replace(/"/g, "&quot;")}" placeholder="Observation / mention">
+        </div>
+      `).join("");
+
+      pvRoster.querySelectorAll("input").forEach((inp) => {
+        inp.addEventListener("input", (e) => {
+          const idx = Number(e.target.dataset.pvIdx);
+          const field = e.target.dataset.field;
+          pvStudents[idx][field] = e.target.value;
+          savePV();
+        });
+      });
+    }
+    renderPVRoster();
+    [pvSessionTitle, pvJuryPresident].forEach(el => el.addEventListener("input", savePV));
+
+    function buildPVText() {
+      const title = (pvSessionTitle.value || "Procès-verbal de fin de session").trim();
+      const president = (pvJuryPresident.value || "Non renseigné").trim();
+      const dateStr = new Date().toLocaleDateString("fr-FR");
+      const lines = [
+        "PROCÈS-VERBAL DE FIN DE SESSION (20 APPRENANTS)",
+        `Session : ${title}`,
+        `Date : ${dateStr}`,
+        `Jury / Formateur : ${president}`,
+        "------------------------------------------------------------"
+      ];
+      pvStudents.forEach((st, i) => {
+        const note = st.score !== "" ? `${st.score}/20` : "___/20";
+        const obs = st.obs ? ` — ${st.obs}` : "";
+        lines.push(`${String(i + 1).padStart(2, "0")}. ${st.name} : ${note}${obs}`);
+      });
+      return lines.join("\n");
+    }
+
+    function buildPrintSheet() {
+      const sheet = document.getElementById("printSheet");
+      const title = (pvSessionTitle.value || "Procès-verbal de fin de session").trim();
+      const president = (pvJuryPresident.value || "Non renseigné").trim();
+      const dateStr = new Date().toLocaleDateString("fr-FR");
+      const rows = pvStudents.map((st, i) => `
+        <tr>
+          <td>${i + 1}</td>
+          <td>${st.name}</td>
+          <td>${st.score !== "" ? `${st.score} / 20` : "____ / 20"}</td>
+          <td>${st.obs || ""}</td>
+        </tr>
+      `).join("");
+
+      sheet.innerHTML = `
+        <h2>PROCÈS-VERBAL DE FIN DE SESSION</h2>
+        <p><strong>Session :</strong> ${title}<br>
+        <strong>Date :</strong> ${dateStr} — <strong>Jury / Formateur :</strong> ${president}</p>
+        <table>
+          <thead><tr><th>#</th><th>Apprenant</th><th>Note</th><th>Observation</th></tr></thead>
+          <tbody>${rows}</tbody>
+        </table>
+      `;
+    }
+
+    document.getElementById("btnPrintPV").addEventListener("click", () => {
+      buildPrintSheet();
+      window.print();
+    });
+
+    document.getElementById("btnExportPVTxt").addEventListener("click", () => {
+      const text = buildPVText();
+      const blob = new Blob([text], { type: "text/plain;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "proces-verbal-peintre-pro-20-apprenants.txt";
+      a.click();
+      URL.revokeObjectURL(url);
+      document.getElementById("pvMsg").textContent = "Fichier texte (.txt) téléchargé.";
+    });
+
+    document.getElementById("btnCopyPVTxt").addEventListener("click", async () => {
+      const text = buildPVText();
+      try {
+        await navigator.clipboard.writeText(text);
+        document.getElementById("pvMsg").textContent = "Procès-verbal copié dans le presse-papiers.";
+      } catch {
+        document.getElementById("pvMsg").textContent = text;
+      }
+    });
+
+    if ("serviceWorker" in navigator) {
       window.addEventListener("load", () => {
         navigator.serviceWorker.register("./sw.js").catch(() => {});
       });
     }
+
+    updateSessionUI();
+    showView(localStorage.getItem(STORAGE_KEYS.view) || "home");
   </script>
 </body>
 </html>
