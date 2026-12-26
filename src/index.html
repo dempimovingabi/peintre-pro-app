@@ -42,7 +42,7 @@
       line-height: 1.5;
     }
 
-    /* Animation d'ouverture (Splash Screen) */
+    /* Animation d'ouverture (Splash / Page d'accueil) */
     .splash {
       position: fixed;
       inset: 0;
@@ -74,23 +74,9 @@
       box-shadow: 0 18px 40px rgba(0, 0, 0, 0.28);
       animation: logoPop 0.9s cubic-bezier(0.22, 1, 0.36, 1) both, logoFloat 2.4s ease-in-out 0.9s infinite;
     }
-    .splash-logo svg {
-      width: 54px;
-      height: 54px;
-      fill: #ffffff;
-    }
-    .splash-title {
-      font-size: 26px;
-      font-weight: 800;
-      letter-spacing: 0.4px;
-      animation: fadeUp 0.7s ease 0.15s both;
-    }
-    .splash-sub {
-      font-size: 13px;
-      opacity: 0.92;
-      max-width: 320px;
-      animation: fadeUp 0.7s ease 0.28s both;
-    }
+    .splash-logo svg { width: 54px; height: 54px; fill: #ffffff; }
+    .splash-title { font-size: 26px; font-weight: 800; letter-spacing: 0.4px; animation: fadeUp 0.7s ease 0.15s both; }
+    .splash-sub { font-size: 13px; opacity: 0.92; max-width: 320px; animation: fadeUp 0.7s ease 0.28s both; }
     .splash-bar {
       width: min(260px, 78vw);
       height: 6px;
@@ -115,6 +101,7 @@
       border-radius: 999px;
       padding: 6px 16px;
       font-size: 13px;
+      cursor: pointer;
     }
     @keyframes logoPop {
       0% { transform: scale(0.55) rotate(-10deg); opacity: 0; }
@@ -134,6 +121,43 @@
       100% { width: 100%; }
     }
 
+    /* Écran de verrouillage / Connexion plein écran avant ouverture de l'app */
+    .auth-gate {
+      min-height: 100dvh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      background: var(--bg);
+    }
+    .auth-card {
+      width: 100%;
+      max-width: 460px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.08);
+    }
+    .auth-brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+    .auth-brand-badge {
+      width: 46px;
+      height: 46px;
+      border-radius: 12px;
+      background: var(--primary);
+      color: var(--primary-text);
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 18px;
+    }
+
+    /* Application principale (masquée tant que non connecté) */
     .topbar {
       position: sticky;
       top: 0;
@@ -271,7 +295,7 @@
     [hidden] { display: none !important; }
 
     @media print {
-      .splash, .topbar, .drawer, .backdrop, .container, .row-actions, .subtabs, .no-print {
+      .splash, .auth-gate, .topbar, .drawer, .backdrop, .container, .row-actions, .subtabs, .no-print {
         display: none !important;
       }
       .print-sheet {
@@ -288,7 +312,7 @@
   </style>
 </head>
 <body>
-  <!-- Animation d'ouverture avec logo -->
+  <!-- 1. Animation d'ouverture / Page d'accueil -->
   <div id="splashScreen" class="splash" role="dialog" aria-label="Chargement Peintre Pro">
     <div class="splash-logo" aria-hidden="true">
       <svg viewBox="0 0 24 24">
@@ -298,72 +322,19 @@
     <div class="splash-title">Peintre Pro</div>
     <div class="splash-sub">Compagnon &amp; Formation • 15 jours (90 h) • 20 apprenants</div>
     <div class="splash-bar"><span></span></div>
-    <button id="btnSkipSplash" type="button" class="splash-skip">Passer l'animation</button>
+    <button id="btnSkipSplash" type="button" class="splash-skip">Continuer vers la connexion</button>
   </div>
 
-  <header class="topbar">
-    <div class="topbar-left">
-      <button id="btnHamburger" aria-label="Ouvrir le menu" aria-expanded="false">☰</button>
-      <div>
-        <div class="topbar-title">Peintre Pro</div>
-        <div class="topbar-sub">15 jours (90 h) • 20 apprenants • 30 % théorie / 70 % pratique</div>
+  <!-- 2. Page de connexion obligatoire avant ouverture de l'application -->
+  <div id="authGate" class="auth-gate">
+    <div class="auth-card">
+      <div class="auth-brand">
+        <div class="auth-brand-badge">PP</div>
+        <div>
+          <h2 style="margin:0;">Connexion — Peintre Pro</h2>
+          <div class="muted">Saisissez le mot de passe pour ouvrir l'application</div>
+        </div>
       </div>
-    </div>
-    <div class="topbar-actions">
-      <span id="netBadge" class="badge">En ligne</span>
-      <button id="btnTheme" type="button">Thème</button>
-      <button id="btnTopLogin" type="button" data-view="login">Connexion</button>
-    </div>
-  </header>
-
-  <div id="backdrop" class="backdrop" hidden></div>
-  <aside id="drawer" class="drawer" aria-hidden="true">
-    <div class="drawer-head">
-      <strong>Navigation Peintre Pro</strong>
-      <button id="btnCloseDrawer" type="button" aria-label="Fermer">✕</button>
-    </div>
-    <div id="sessionSummary" class="muted">Mode invité (lecture)</div>
-    <nav class="drawer-nav">
-      <button data-view="home" class="active">Accueil</button>
-      <button data-view="login">Connexion</button>
-      <button data-view="tutorial">Tutoriel</button>
-      <button data-view="chapters">Chapitres du manuel</button>
-      <button data-view="glossary">Glossaire</button>
-      <button data-view="metrics">Métré &amp; Devis</button>
-      <button data-view="checklist">Checklist Chantier</button>
-      <button data-view="evaluation">Évaluation &amp; Jury</button>
-    </nav>
-    <hr style="width:100%; border:0; border-top:1px solid var(--border);">
-    <button id="btnReplaySplash" type="button">Rejouer l'animation d'ouverture</button>
-    <button id="btnLogout" type="button" class="btn-danger">Déconnexion / Réinitialiser session</button>
-  </aside>
-
-  <main class="container">
-    <section id="view-home" class="card view">
-      <h2>Accueil — Compagnon de formation</h2>
-      <p class="muted">Application de terrain conçue pour fonctionner hors-ligne pendant la session de peinture et finitions.</p>
-      <div class="grid-2">
-        <div class="kpi"><strong>15 jours / 90 h</strong><span>Volume horaire global</span></div>
-        <div class="kpi"><strong>20 apprenants</strong><span>Cohorte atelier &amp; chantier</span></div>
-        <div class="kpi"><strong>30 % / 70 %</strong><span>Théorie / Pratique</span></div>
-        <div class="kpi"><strong id="kpiChecklist">0 / 0</strong><span>Checklist chantier validée</span></div>
-      </div>
-      <div class="row-actions">
-        <button class="btn-primary" data-view="login">Page de connexion</button>
-        <button data-view="chapters">Ouvrir les chapitres</button>
-        <button data-view="tutorial">Voir le tutoriel</button>
-        <button data-view="metrics">Calculer un métré</button>
-      </div>
-      <h3 style="margin-top:18px;">Calendrier pédagogique (Jours 1–15)</h3>
-      <table>
-        <thead><tr><th>Jours</th><th>Module</th><th>Activités clés</th></tr></thead>
-        <tbody id="calendarBody"></tbody>
-      </table>
-    </section>
-
-    <section id="view-login" class="card view" hidden>
-      <h2>Connexion &amp; Sécurité de session</h2>
-      <p class="muted">Authentification locale hors-ligne pour les profils Apprenant, Formateur et Jury.</p>
 
       <div class="subtabs" role="tablist">
         <button type="button" class="subtab auth-tab active" data-auth="login">Connexion</button>
@@ -392,12 +363,11 @@
           </div>
         </div>
         <div class="check-row" style="border:0; padding-left:0;">
-          <input id="rememberCheck" type="checkbox" checked>
-          <label for="rememberCheck">Conserver la session sur cet appareil</label>
+          <input id="rememberCheck" type="checkbox">
+          <label for="rememberCheck">Rester connecté sur cet appareil</label>
         </div>
         <div class="row-actions">
-          <button type="submit" class="btn-primary">Se connecter</button>
-          <button type="button" data-view="home">Retour accueil</button>
+          <button type="submit" class="btn-primary" style="flex:1;">Ouvrir l'application</button>
         </div>
       </form>
 
@@ -422,7 +392,7 @@
           </div>
         </div>
         <div class="row-actions">
-          <button type="submit" class="btn-primary">Réinitialiser le mot de passe</button>
+          <button type="submit" class="btn-primary" style="flex:1;">Réinitialiser le mot de passe</button>
         </div>
       </form>
 
@@ -457,156 +427,217 @@
           </div>
         </div>
         <div class="row-actions">
-          <button type="submit" class="btn-primary">Enregistrer le nouveau mot de passe</button>
+          <button type="submit" class="btn-primary" style="flex:1;">Enregistrer le nouveau mot de passe</button>
         </div>
       </form>
 
       <p id="loginStatus" class="muted" style="margin-top:12px;"></p>
-    </section>
+    </div>
+  </div>
 
-    <section id="view-tutorial" class="card view" hidden>
-      <h2>Tutoriel rapide (prise en main)</h2>
-      <ol>
-        <li><strong>Menu latéral</strong> : appuyez sur <code>☰</code> ou glissez votre doigt depuis le bord gauche de l'écran.</li>
-        <li><strong>Chapitres</strong> : sélectionnez un bloc (Jours 1–15), puis suivez l'ordre <em>Explications</em> → <em>Théorie</em> → <em>Pratique</em>.</li>
-        <li><strong>Métré &amp; Devis</strong> : renseignez la surface, le nombre de couches et le rendement pour estimer les litres nécessaires.</li>
-        <li><strong>Hors-ligne</strong> : vos cases cochées, métrés et évaluations sont sauvegardés localement dans le navigateur.</li>
-      </ol>
-      <div class="row-actions">
-        <button class="btn-primary" data-view="chapters">Démarrer les chapitres</button>
-        <button data-view="login">Se connecter</button>
-      </div>
-    </section>
-
-    <section id="view-chapters" class="card view" hidden>
-      <h2>Chapitres du manuel</h2>
-      <div class="field">
-        <label for="chapterSelect">Choisir un chapitre</label>
-        <select id="chapterSelect"></select>
-      </div>
-      <div class="subtabs" role="tablist">
-        <button type="button" class="subtab active" data-sub="explications">Explications</button>
-        <button type="button" class="subtab" data-sub="theorie">Théorie</button>
-        <button type="button" class="subtab" data-sub="pratique">Pratique</button>
-      </div>
-      <div id="chapterBox" class="card" style="background:var(--surface-2);"></div>
-    </section>
-
-    <section id="view-glossary" class="card view" hidden>
-      <h2>Glossaire métier</h2>
-      <div class="field">
-        <label for="glossarySearch">Rechercher un terme</label>
-        <input id="glossarySearch" type="search" placeholder="Ex. Impression, Farinage, Rendement, RAL...">
-      </div>
-      <div id="glossaryList"></div>
-    </section>
-
-    <section id="view-metrics" class="card view" hidden>
-      <h2>Métré &amp; Devis (estimation peinture)</h2>
-      <div class="grid-2">
-        <div class="field">
-          <label for="mSurface">Surface nette (m²)</label>
-          <input id="mSurface" type="number" min="0" step="0.1" value="45">
-        </div>
-        <div class="field">
-          <label for="mLayers">Nombre de couches</label>
-          <input id="mLayers" type="number" min="1" max="6" value="2">
-        </div>
-        <div class="field">
-          <label for="mYield">Rendement moyen (m² / L)</label>
-          <input id="mYield" type="number" min="1" step="0.5" value="10">
-        </div>
-        <div class="field">
-          <label for="mLoss">Marge perte / reprises (%)</label>
-          <input id="mLoss" type="number" min="0" max="50" value="10">
+  <!-- 3. Application principale -->
+  <div id="appShell" hidden>
+    <header class="topbar">
+      <div class="topbar-left">
+        <button id="btnHamburger" aria-label="Ouvrir le menu" aria-expanded="false">☰</button>
+        <div>
+          <div class="topbar-title">Peintre Pro</div>
+          <div class="topbar-sub">15 jours (90 h) • 20 apprenants • 30 % théorie / 70 % pratique</div>
         </div>
       </div>
-      <div class="kpi">
-        <strong id="mResult">9.9 L nécessaires</strong>
-        <span id="mDetail">Surface cumulée : 90 m² • Marge : 10 %</span>
+      <div class="topbar-actions">
+        <span id="netBadge" class="badge">En ligne</span>
+        <button id="btnTheme" type="button">Thème</button>
+        <button id="btnLockApp" type="button">Verrouiller</button>
       </div>
-      <div class="row-actions">
-        <button type="button" class="btn-primary" id="btnSaveMetrics">Enregistrer l'estimation</button>
-      </div>
-      <p id="metricsSavedMsg" class="muted"></p>
-    </section>
+    </header>
 
-    <section id="view-checklist" class="card view" hidden>
-      <h2>Checklist Chantier</h2>
-      <div id="checklistItems"></div>
-      <div class="row-actions">
-        <button type="button" id="btnResetChecklist">Réinitialiser la checklist</button>
+    <div id="backdrop" class="backdrop" hidden></div>
+    <aside id="drawer" class="drawer" aria-hidden="true">
+      <div class="drawer-head">
+        <strong>Navigation Peintre Pro</strong>
+        <button id="btnCloseDrawer" type="button" aria-label="Fermer">✕</button>
       </div>
-    </section>
+      <div id="sessionSummary" class="muted">Non connecté</div>
+      <nav class="drawer-nav">
+        <button data-view="home" class="active">Accueil</button>
+        <button data-view="tutorial">Tutoriel</button>
+        <button data-view="chapters">Chapitres du manuel</button>
+        <button data-view="glossary">Glossaire</button>
+        <button data-view="metrics">Métré &amp; Devis</button>
+        <button data-view="checklist">Checklist Chantier</button>
+        <button data-view="evaluation">Évaluation &amp; Jury</button>
+      </nav>
+      <hr style="width:100%; border:0; border-top:1px solid var(--border);">
+      <button id="btnReplaySplash" type="button">Rejouer l'accueil animé</button>
+      <button id="btnLogout" type="button" class="btn-danger">Déconnexion</button>
+    </aside>
 
-    <section id="view-evaluation" class="card view" hidden>
-      <h2>Évaluation &amp; Jury</h2>
-      <div id="evalLocked" class="card" style="background:var(--surface-2);">
-        <span class="badge warn">Accès restreint</span>
-        <p>Connectez-vous avec le profil <strong>Formateur</strong> ou <strong>Membre du Jury</strong> pour saisir les notes.</p>
-        <button type="button" class="btn-primary" data-view="login">Aller à la connexion</button>
-      </div>
-      <div id="evalPanel" hidden>
+    <main class="container">
+      <section id="view-home" class="card view">
+        <h2>Accueil — Compagnon de formation</h2>
+        <p class="muted">Application de terrain conçue pour fonctionner hors-ligne pendant la session de peinture et finitions.</p>
         <div class="grid-2">
-          <div class="field">
-            <label for="evalStudent">Apprenant</label>
-            <input id="evalStudent" type="text" placeholder="Nom complet">
-          </div>
-          <div class="field">
-            <label for="evalScore">Note pratique (/20)</label>
-            <input id="evalScore" type="number" min="0" max="20" step="0.5" value="15">
-          </div>
-        </div>
-        <div class="field">
-          <label for="evalComment">Observation du jury</label>
-          <textarea id="evalComment" rows="2" placeholder="Préparation du support, geste, sécurité..."></textarea>
+          <div class="kpi"><strong>15 jours / 90 h</strong><span>Volume horaire global</span></div>
+          <div class="kpi"><strong>20 apprenants</strong><span>Cohorte atelier &amp; chantier</span></div>
+          <div class="kpi"><strong>30 % / 70 %</strong><span>Théorie / Pratique</span></div>
+          <div class="kpi"><strong id="kpiChecklist">0 / 0</strong><span>Checklist chantier validée</span></div>
         </div>
         <div class="row-actions">
-          <button type="button" class="btn-primary" id="btnAddEval">Ajouter la note</button>
-          <button type="button" id="btnExportEval">Copier le résumé jury</button>
+          <button class="btn-primary" data-view="chapters">Ouvrir les chapitres</button>
+          <button data-view="tutorial">Voir le tutoriel</button>
+          <button data-view="metrics">Calculer un métré</button>
         </div>
-        <p id="evalMsg" class="muted"></p>
-        <table style="margin-top:12px;">
-          <thead><tr><th>Apprenant</th><th>Note</th><th>Observation</th></tr></thead>
-          <tbody id="evalBody"></tbody>
+        <h3 style="margin-top:18px;">Calendrier pédagogique (Jours 1–15)</h3>
+        <table>
+          <thead><tr><th>Jours</th><th>Module</th><th>Activités clés</th></tr></thead>
+          <tbody id="calendarBody"></tbody>
         </table>
+      </section>
 
-        <hr style="margin:18px 0; border:0; border-top:1px solid var(--border);">
-        <h3>Options d'impression (12 polices &amp; taille jusqu'à 24)</h3>
-        <div class="grid-2">
-          <div class="field">
-            <label for="printFontSelect">Police d'impression (12 choix)</label>
-            <select id="printFontSelect"></select>
-          </div>
-          <div class="field">
-            <label for="printSizeSelect">Taille de police (12 à 24 pt)</label>
-            <select id="printSizeSelect"></select>
-          </div>
-        </div>
-
-        <h3>Procès-verbal de fin de session (20 apprenants)</h3>
-        <div class="grid-2">
-          <div class="field">
-            <label for="pvSessionTitle">Intitulé de session / Zone</label>
-            <input id="pvSessionTitle" type="text" value="Peinture & Finitions — Session 15 jours (90 h)">
-          </div>
-          <div class="field">
-            <label for="pvJuryPresident">Président / Formateur jury</label>
-            <input id="pvJuryPresident" type="text" placeholder="Nom du formateur / jury">
-          </div>
-        </div>
-
-        <div id="pvRoster" class="pv-grid"></div>
-
+      <section id="view-tutorial" class="card view" hidden>
+        <h2>Tutoriel rapide (prise en main)</h2>
+        <ol>
+          <li><strong>Menu latéral</strong> : appuyez sur <code>☰</code> ou glissez votre doigt depuis le bord gauche de l'écran.</li>
+          <li><strong>Chapitres</strong> : sélectionnez un bloc (Jours 1–15), puis suivez l'ordre <em>Explications</em> → <em>Théorie</em> → <em>Pratique</em>.</li>
+          <li><strong>Métré &amp; Devis</strong> : renseignez la surface, le nombre de couches et le rendement pour estimer les litres nécessaires.</li>
+          <li><strong>Hors-ligne</strong> : vos cases cochées, métrés et évaluations sont sauvegardés localement dans le navigateur.</li>
+        </ol>
         <div class="row-actions">
-          <button type="button" class="btn-primary" id="btnPrintPV">Imprimer le procès-verbal</button>
-          <button type="button" id="btnExportPVTxt">Exporter PV (.txt)</button>
-          <button type="button" id="btnCopyPVTxt">Copier PV texte</button>
+          <button class="btn-primary" data-view="chapters">Démarrer les chapitres</button>
         </div>
-        <p id="pvMsg" class="muted"></p>
-      </div>
-    </section>
-  </main>
+      </section>
+
+      <section id="view-chapters" class="card view" hidden>
+        <h2>Chapitres du manuel</h2>
+        <div class="field">
+          <label for="chapterSelect">Choisir un chapitre</label>
+          <select id="chapterSelect"></select>
+        </div>
+        <div class="subtabs" role="tablist">
+          <button type="button" class="subtab active" data-sub="explications">Explications</button>
+          <button type="button" class="subtab" data-sub="theorie">Théorie</button>
+          <button type="button" class="subtab" data-sub="pratique">Pratique</button>
+        </div>
+        <div id="chapterBox" class="card" style="background:var(--surface-2);"></div>
+      </section>
+
+      <section id="view-glossary" class="card view" hidden>
+        <h2>Glossaire métier</h2>
+        <div class="field">
+          <label for="glossarySearch">Rechercher un terme</label>
+          <input id="glossarySearch" type="search" placeholder="Ex. Impression, Farinage, Rendement, RAL...">
+        </div>
+        <div id="glossaryList"></div>
+      </section>
+
+      <section id="view-metrics" class="card view" hidden>
+        <h2>Métré &amp; Devis (estimation peinture)</h2>
+        <div class="grid-2">
+          <div class="field">
+            <label for="mSurface">Surface nette (m²)</label>
+            <input id="mSurface" type="number" min="0" step="0.1" value="45">
+          </div>
+          <div class="field">
+            <label for="mLayers">Nombre de couches</label>
+            <input id="mLayers" type="number" min="1" max="6" value="2">
+          </div>
+          <div class="field">
+            <label for="mYield">Rendement moyen (m² / L)</label>
+            <input id="mYield" type="number" min="1" step="0.5" value="10">
+          </div>
+          <div class="field">
+            <label for="mLoss">Marge perte / reprises (%)</label>
+            <input id="mLoss" type="number" min="0" max="50" value="10">
+          </div>
+        </div>
+        <div class="kpi">
+          <strong id="mResult">9.9 L nécessaires</strong>
+          <span id="mDetail">Surface cumulée : 90 m² • Marge : 10 %</span>
+        </div>
+        <div class="row-actions">
+          <button type="button" class="btn-primary" id="btnSaveMetrics">Enregistrer l'estimation</button>
+        </div>
+        <p id="metricsSavedMsg" class="muted"></p>
+      </section>
+
+      <section id="view-checklist" class="card view" hidden>
+        <h2>Checklist Chantier</h2>
+        <div id="checklistItems"></div>
+        <div class="row-actions">
+          <button type="button" id="btnResetChecklist">Réinitialiser la checklist</button>
+        </div>
+      </section>
+
+      <section id="view-evaluation" class="card view" hidden>
+        <h2>Évaluation &amp; Jury</h2>
+        <div id="evalLocked" class="card" style="background:var(--surface-2);">
+          <span class="badge warn">Accès restreint</span>
+          <p>Connectez-vous avec le profil <strong>Formateur</strong> ou <strong>Membre du Jury</strong> pour saisir les notes.</p>
+          <button type="button" class="btn-primary" id="btnOpenAuthForEval">Changer de profil</button>
+        </div>
+        <div id="evalPanel" hidden>
+          <div class="grid-2">
+            <div class="field">
+              <label for="evalStudent">Apprenant</label>
+              <input id="evalStudent" type="text" placeholder="Nom complet">
+            </div>
+            <div class="field">
+              <label for="evalScore">Note pratique (/20)</label>
+              <input id="evalScore" type="number" min="0" max="20" step="0.5" value="15">
+            </div>
+          </div>
+          <div class="field">
+            <label for="evalComment">Observation du jury</label>
+            <textarea id="evalComment" rows="2" placeholder="Préparation du support, geste, sécurité..."></textarea>
+          </div>
+          <div class="row-actions">
+            <button type="button" class="btn-primary" id="btnAddEval">Ajouter la note</button>
+            <button type="button" id="btnExportEval">Copier le résumé jury</button>
+          </div>
+          <p id="evalMsg" class="muted"></p>
+          <table style="margin-top:12px;">
+            <thead><tr><th>Apprenant</th><th>Note</th><th>Observation</th></tr></thead>
+            <tbody id="evalBody"></tbody>
+          </table>
+
+          <hr style="margin:18px 0; border:0; border-top:1px solid var(--border);">
+          <h3>Options d'impression (12 polices &amp; taille jusqu'à 24)</h3>
+          <div class="grid-2">
+            <div class="field">
+              <label for="printFontSelect">Police d'impression (12 choix)</label>
+              <select id="printFontSelect"></select>
+            </div>
+            <div class="field">
+              <label for="printSizeSelect">Taille de police (12 à 24 pt)</label>
+              <select id="printSizeSelect"></select>
+            </div>
+          </div>
+
+          <h3>Procès-verbal de fin de session (20 apprenants)</h3>
+          <div class="grid-2">
+            <div class="field">
+              <label for="pvSessionTitle">Intitulé de session / Zone</label>
+              <input id="pvSessionTitle" type="text" value="Peinture & Finitions — Session 15 jours (90 h)">
+            </div>
+            <div class="field">
+              <label for="pvJuryPresident">Président / Formateur jury</label>
+              <input id="pvJuryPresident" type="text" placeholder="Nom du formateur / jury">
+            </div>
+          </div>
+
+          <div id="pvRoster" class="pv-grid"></div>
+
+          <div class="row-actions">
+            <button type="button" class="btn-primary" id="btnPrintPV">Imprimer le procès-verbal</button>
+            <button type="button" id="btnExportPVTxt">Exporter PV (.txt)</button>
+            <button type="button" id="btnCopyPVTxt">Copier PV texte</button>
+          </div>
+          <p id="pvMsg" class="muted"></p>
+        </div>
+      </section>
+    </main>
+  </div>
 
   <section id="printSheet" class="print-sheet" aria-hidden="true"></section>
 
@@ -706,9 +737,27 @@
       jury: "jury2026"
     };
 
-    // Splash screen (animation d'ouverture avec logo)
+    const authGate = document.getElementById("authGate");
+    const appShell = document.getElementById("appShell");
     const splashScreen = document.getElementById("splashScreen");
     let splashTimer = null;
+
+    function getSession() {
+      try { return JSON.parse(localStorage.getItem(STORAGE_KEYS.session) || "null"); }
+      catch { return null; }
+    }
+
+    function syncGate() {
+      const s = getSession();
+      const loggedIn = Boolean(s && s.user);
+      authGate.hidden = loggedIn;
+      appShell.hidden = !loggedIn;
+      const summary = document.getElementById("sessionSummary");
+      if (summary) summary.textContent = loggedIn ? `Connecté : ${s.user} (${s.role})` : "Non connecté";
+      const canEval = loggedIn && (s.role === "formateur" || s.role === "jury");
+      document.getElementById("evalLocked").hidden = canEval;
+      document.getElementById("evalPanel").hidden = !canEval;
+    }
 
     function playSplash(duration = 1900) {
       clearTimeout(splashTimer);
@@ -721,12 +770,14 @@
       splashScreen.classList.remove("hide");
       splashTimer = setTimeout(() => {
         splashScreen.classList.add("hide");
+        syncGate();
       }, duration);
     }
 
     document.getElementById("btnSkipSplash").addEventListener("click", () => {
       clearTimeout(splashTimer);
       splashScreen.classList.add("hide");
+      syncGate();
     });
 
     const drawer = document.getElementById("drawer");
@@ -748,34 +799,9 @@
     document.addEventListener("touchstart", (e) => { touchStartX = e.changedTouches[0].clientX; }, { passive: true });
     document.addEventListener("touchend", (e) => {
       const dx = e.changedTouches[0].clientX - touchStartX;
-      if (touchStartX < 30 && dx > 75) setDrawer(true);
+      if (!appShell.hidden && touchStartX < 30 && dx > 75) setDrawer(true);
       if (drawer.classList.contains("open") && dx < -75) setDrawer(false);
     }, { passive: true });
-
-    function getSession() {
-      try { return JSON.parse(localStorage.getItem(STORAGE_KEYS.session) || "null"); }
-      catch { return null; }
-    }
-
-    function updateSessionUI() {
-      const s = getSession();
-      const summary = document.getElementById("sessionSummary");
-      const topBtn = document.getElementById("btnTopLogin");
-      const evalLocked = document.getElementById("evalLocked");
-      const evalPanel = document.getElementById("evalPanel");
-
-      if (s && s.user) {
-        summary.textContent = `Connecté : ${s.user} (${s.role})`;
-        topBtn.textContent = s.role;
-      } else {
-        summary.textContent = "Mode invité (lecture)";
-        topBtn.textContent = "Connexion";
-      }
-
-      const canEval = s && (s.role === "formateur" || s.role === "jury");
-      evalLocked.hidden = Boolean(canEval);
-      evalPanel.hidden = !canEval;
-    }
 
     function showView(name) {
       document.querySelectorAll(".view").forEach(v => { v.hidden = v.id !== `view-${name}`; });
@@ -784,7 +810,7 @@
       });
       localStorage.setItem(STORAGE_KEYS.view, name);
       setDrawer(false);
-      updateSessionUI();
+      syncGate();
     }
 
     document.querySelectorAll("[data-view]").forEach(btn => {
@@ -793,7 +819,6 @@
 
     document.getElementById("btnReplaySplash").addEventListener("click", () => {
       setDrawer(false);
-      showView("home");
       playSplash(1900);
     });
 
@@ -863,9 +888,14 @@
       const session = { role, user, savedAt: new Date().toISOString() };
       if (document.getElementById("rememberCheck").checked) {
         localStorage.setItem(STORAGE_KEYS.session, JSON.stringify(session));
+      } else {
+        sessionStorage.setItem(STORAGE_KEYS.session, JSON.stringify(session));
+        localStorage.removeItem(STORAGE_KEYS.session);
       }
-      document.getElementById("loginStatus").textContent = `Connecté : ${user} (${role}).`;
-      updateSessionUI();
+      document.getElementById("passInput").value = "";
+      document.getElementById("loginStatus").textContent = "";
+      authGate.hidden = true;
+      appShell.hidden = false;
       showView("home");
     });
 
@@ -912,12 +942,16 @@
       document.getElementById("roleSelect").value = role;
     });
 
-    document.getElementById("btnLogout").addEventListener("click", () => {
+    function lockToLogin() {
+      setDrawer(false);
       localStorage.removeItem(STORAGE_KEYS.session);
-      document.getElementById("loginStatus").textContent = "Session déconnectée.";
-      updateSessionUI();
-      showView("home");
-    });
+      sessionStorage.removeItem(STORAGE_KEYS.session);
+      switchAuthTab("login");
+      syncGate();
+    }
+    document.getElementById("btnLogout").addEventListener("click", lockToLogin);
+    document.getElementById("btnLockApp").addEventListener("click", lockToLogin);
+    document.getElementById("btnOpenAuthForEval").addEventListener("click", lockToLogin);
 
     const calendarBody = document.getElementById("calendarBody");
     const chapterSelect = document.getElementById("chapterSelect");
@@ -1221,8 +1255,8 @@
       });
     }
 
-    updateSessionUI();
-    showView("home");
+    syncGate();
+    showView(localStorage.getItem(STORAGE_KEYS.view) || "home");
     playSplash(1900);
   </script>
 </body>
