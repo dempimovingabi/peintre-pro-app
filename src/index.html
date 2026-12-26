@@ -41,6 +41,99 @@
       color: var(--text);
       line-height: 1.5;
     }
+
+    /* Animation d'ouverture (Splash Screen) */
+    .splash {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      padding: 24px;
+      background: linear-gradient(155deg, #133554 0%, #1f4e78 55%, #2b6cb0 100%);
+      color: #ffffff;
+      text-align: center;
+      transition: opacity 0.45s ease, visibility 0.45s ease;
+    }
+    .splash.hide {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+    .splash-logo {
+      width: 96px;
+      height: 96px;
+      border-radius: 26px;
+      background: rgba(255, 255, 255, 0.14);
+      border: 2px solid rgba(255, 255, 255, 0.4);
+      display: grid;
+      place-items: center;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.28);
+      animation: logoPop 0.9s cubic-bezier(0.22, 1, 0.36, 1) both, logoFloat 2.4s ease-in-out 0.9s infinite;
+    }
+    .splash-logo svg {
+      width: 54px;
+      height: 54px;
+      fill: #ffffff;
+    }
+    .splash-title {
+      font-size: 26px;
+      font-weight: 800;
+      letter-spacing: 0.4px;
+      animation: fadeUp 0.7s ease 0.15s both;
+    }
+    .splash-sub {
+      font-size: 13px;
+      opacity: 0.92;
+      max-width: 320px;
+      animation: fadeUp 0.7s ease 0.28s both;
+    }
+    .splash-bar {
+      width: min(260px, 78vw);
+      height: 6px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.22);
+      overflow: hidden;
+      margin-top: 6px;
+    }
+    .splash-bar > span {
+      display: block;
+      height: 100%;
+      width: 0;
+      background: #ffffff;
+      border-radius: 999px;
+      animation: loadBar 1.8s ease forwards;
+    }
+    .splash-skip {
+      margin-top: 8px;
+      background: rgba(255, 255, 255, 0.16);
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      border-radius: 999px;
+      padding: 6px 16px;
+      font-size: 13px;
+    }
+    @keyframes logoPop {
+      0% { transform: scale(0.55) rotate(-10deg); opacity: 0; }
+      100% { transform: scale(1) rotate(0deg); opacity: 1; }
+    }
+    @keyframes logoFloat {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-6px); }
+    }
+    @keyframes fadeUp {
+      0% { transform: translateY(12px); opacity: 0; }
+      100% { transform: translateY(0); opacity: 1; }
+    }
+    @keyframes loadBar {
+      0% { width: 0%; }
+      60% { width: 72%; }
+      100% { width: 100%; }
+    }
+
     .topbar {
       position: sticky;
       top: 0;
@@ -178,7 +271,7 @@
     [hidden] { display: none !important; }
 
     @media print {
-      .topbar, .drawer, .backdrop, .container, .row-actions, .subtabs, .no-print {
+      .splash, .topbar, .drawer, .backdrop, .container, .row-actions, .subtabs, .no-print {
         display: none !important;
       }
       .print-sheet {
@@ -195,6 +288,19 @@
   </style>
 </head>
 <body>
+  <!-- Animation d'ouverture avec logo -->
+  <div id="splashScreen" class="splash" role="dialog" aria-label="Chargement Peintre Pro">
+    <div class="splash-logo" aria-hidden="true">
+      <svg viewBox="0 0 24 24">
+        <path d="M18 4V3a1 1 0 0 0-1-1H5a2 2 0 0 0-2 2v3a2 2 0 0 0 2 2h12a1 1 0 0 0 1-1V6h2v4.5L11 13v8a1 1 0 0 0 2 0v-6.3l8.4-2.1A1 1 0 0 0 22 11.6V5a1 1 0 0 0-1-1h-3z"/>
+      </svg>
+    </div>
+    <div class="splash-title">Peintre Pro</div>
+    <div class="splash-sub">Compagnon &amp; Formation • 15 jours (90 h) • 20 apprenants</div>
+    <div class="splash-bar"><span></span></div>
+    <button id="btnSkipSplash" type="button" class="splash-skip">Passer l'animation</button>
+  </div>
+
   <header class="topbar">
     <div class="topbar-left">
       <button id="btnHamburger" aria-label="Ouvrir le menu" aria-expanded="false">☰</button>
@@ -228,6 +334,7 @@
       <button data-view="evaluation">Évaluation &amp; Jury</button>
     </nav>
     <hr style="width:100%; border:0; border-top:1px solid var(--border);">
+    <button id="btnReplaySplash" type="button">Rejouer l'animation d'ouverture</button>
     <button id="btnLogout" type="button" class="btn-danger">Déconnexion / Réinitialiser session</button>
   </aside>
 
@@ -242,8 +349,8 @@
         <div class="kpi"><strong id="kpiChecklist">0 / 0</strong><span>Checklist chantier validée</span></div>
       </div>
       <div class="row-actions">
-        <button class="btn-primary" data-view="chapters">Ouvrir les chapitres</button>
-        <button data-view="login">Connexion / Mot de passe</button>
+        <button class="btn-primary" data-view="login">Page de connexion</button>
+        <button data-view="chapters">Ouvrir les chapitres</button>
         <button data-view="tutorial">Voir le tutoriel</button>
         <button data-view="metrics">Calculer un métré</button>
       </div>
@@ -599,6 +706,29 @@
       jury: "jury2026"
     };
 
+    // Splash screen (animation d'ouverture avec logo)
+    const splashScreen = document.getElementById("splashScreen");
+    let splashTimer = null;
+
+    function playSplash(duration = 1900) {
+      clearTimeout(splashTimer);
+      const barSpan = splashScreen.querySelector(".splash-bar > span");
+      if (barSpan) {
+        barSpan.style.animation = "none";
+        void barSpan.offsetWidth;
+        barSpan.style.animation = `loadBar ${Math.max(800, duration - 150)}ms ease forwards`;
+      }
+      splashScreen.classList.remove("hide");
+      splashTimer = setTimeout(() => {
+        splashScreen.classList.add("hide");
+      }, duration);
+    }
+
+    document.getElementById("btnSkipSplash").addEventListener("click", () => {
+      clearTimeout(splashTimer);
+      splashScreen.classList.add("hide");
+    });
+
     const drawer = document.getElementById("drawer");
     const backdrop = document.getElementById("backdrop");
     const btnHamburger = document.getElementById("btnHamburger");
@@ -659,6 +789,12 @@
 
     document.querySelectorAll("[data-view]").forEach(btn => {
       btn.addEventListener("click", () => showView(btn.dataset.view));
+    });
+
+    document.getElementById("btnReplaySplash").addEventListener("click", () => {
+      setDrawer(false);
+      showView("home");
+      playSplash(1900);
     });
 
     const savedTheme = localStorage.getItem(STORAGE_KEYS.theme) || "light";
@@ -1087,6 +1223,7 @@
 
     updateSessionUI();
     showView("home");
+    playSplash(1900);
   </script>
 </body>
 </html>
