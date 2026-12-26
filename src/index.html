@@ -243,6 +243,7 @@
       </div>
       <div class="row-actions">
         <button class="btn-primary" data-view="chapters">Ouvrir les chapitres</button>
+        <button data-view="login">Connexion / Mot de passe</button>
         <button data-view="tutorial">Voir le tutoriel</button>
         <button data-view="metrics">Calculer un métré</button>
       </div>
@@ -254,9 +255,16 @@
     </section>
 
     <section id="view-login" class="card view" hidden>
-      <h2>Connexion de session</h2>
-      <p class="muted">Authentification locale (hors-ligne). Les profils <strong>Formateur</strong> et <strong>Jury</strong> débloquent la saisie d'évaluation.</p>
-      <form id="loginForm">
+      <h2>Connexion &amp; Sécurité de session</h2>
+      <p class="muted">Authentification locale hors-ligne pour les profils Apprenant, Formateur et Jury.</p>
+
+      <div class="subtabs" role="tablist">
+        <button type="button" class="subtab auth-tab active" data-auth="login">Connexion</button>
+        <button type="button" class="subtab auth-tab" data-auth="forgot">Mot de passe oublié</button>
+        <button type="button" class="subtab auth-tab" data-auth="change">Changer mot de passe</button>
+      </div>
+
+      <form id="loginForm" class="auth-panel">
         <div class="field">
           <label for="roleSelect">Profil</label>
           <select id="roleSelect">
@@ -273,7 +281,7 @@
           <label for="passInput">Mot de passe</label>
           <div class="password-wrap">
             <input id="passInput" type="password" placeholder="Mot de passe de session" required>
-            <button type="button" id="toggleEye" aria-label="Afficher ou masquer le mot de passe">👁</button>
+            <button type="button" class="eye-btn" data-target="passInput" aria-label="Afficher ou masquer le mot de passe">👁</button>
           </div>
         </div>
         <div class="check-row" style="border:0; padding-left:0;">
@@ -285,7 +293,68 @@
           <button type="button" data-view="home">Retour accueil</button>
         </div>
       </form>
-      <p id="loginStatus" class="muted" style="margin-top:10px;"></p>
+
+      <form id="forgotForm" class="auth-panel" hidden>
+        <div class="field">
+          <label for="forgotRole">Profil concerné</label>
+          <select id="forgotRole">
+            <option value="apprenant">Apprenant</option>
+            <option value="formateur">Formateur</option>
+            <option value="jury">Membre du Jury</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="forgotCode">Code de récupération atelier</label>
+          <input id="forgotCode" type="text" placeholder="Code atelier (ex. PEINTRE15)" required>
+        </div>
+        <div class="field">
+          <label for="forgotNewPass">Nouveau mot de passe</label>
+          <div class="password-wrap">
+            <input id="forgotNewPass" type="password" minlength="4" placeholder="Minimum 4 caractères" required>
+            <button type="button" class="eye-btn" data-target="forgotNewPass" aria-label="Afficher ou masquer le nouveau mot de passe">👁</button>
+          </div>
+        </div>
+        <div class="row-actions">
+          <button type="submit" class="btn-primary">Réinitialiser le mot de passe</button>
+        </div>
+      </form>
+
+      <form id="changePassForm" class="auth-panel" hidden>
+        <div class="field">
+          <label for="changeRole">Profil</label>
+          <select id="changeRole">
+            <option value="apprenant">Apprenant</option>
+            <option value="formateur">Formateur</option>
+            <option value="jury">Membre du Jury</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="currentPass">Mot de passe actuel</label>
+          <div class="password-wrap">
+            <input id="currentPass" type="password" required>
+            <button type="button" class="eye-btn" data-target="currentPass" aria-label="Afficher ou masquer le mot de passe actuel">👁</button>
+          </div>
+        </div>
+        <div class="field">
+          <label for="newPass">Nouveau mot de passe</label>
+          <div class="password-wrap">
+            <input id="newPass" type="password" minlength="4" required>
+            <button type="button" class="eye-btn" data-target="newPass" aria-label="Afficher ou masquer le nouveau mot de passe">👁</button>
+          </div>
+        </div>
+        <div class="field">
+          <label for="confirmPass">Confirmer le nouveau mot de passe</label>
+          <div class="password-wrap">
+            <input id="confirmPass" type="password" minlength="4" required>
+            <button type="button" class="eye-btn" data-target="confirmPass" aria-label="Afficher ou masquer la confirmation">👁</button>
+          </div>
+        </div>
+        <div class="row-actions">
+          <button type="submit" class="btn-primary">Enregistrer le nouveau mot de passe</button>
+        </div>
+      </form>
+
+      <p id="loginStatus" class="muted" style="margin-top:12px;"></p>
     </section>
 
     <section id="view-tutorial" class="card view" hidden>
@@ -519,7 +588,15 @@
       font: "peintre_print_font",
       size: "peintre_print_size",
       pv: "peintre_pv_20",
-      meta: "peintre_pv_meta"
+      meta: "peintre_pv_meta",
+      creds: "peintre_auth_creds_v1"
+    };
+
+    const RECOVERY_CODE = "PEINTRE15";
+    const DEFAULT_CREDS = {
+      apprenant: "atelier2026",
+      formateur: "form2026",
+      jury: "jury2026"
     };
 
     const drawer = document.getElementById("drawer");
@@ -602,26 +679,101 @@
     window.addEventListener("offline", updateNetBadge);
     updateNetBadge();
 
-    const passInput = document.getElementById("passInput");
-    document.getElementById("toggleEye").addEventListener("click", () => {
-      const hidden = passInput.type === "password";
-      passInput.type = hidden ? "text" : "password";
-      document.getElementById("toggleEye").textContent = hidden ? "🙈" : "👁";
+    function getCreds() {
+      try {
+        const parsed = JSON.parse(localStorage.getItem(STORAGE_KEYS.creds) || "null");
+        return { ...DEFAULT_CREDS, ...(parsed || {}) };
+      } catch {
+        return { ...DEFAULT_CREDS };
+      }
+    }
+    function saveCreds(creds) {
+      localStorage.setItem(STORAGE_KEYS.creds, JSON.stringify(creds));
+    }
+
+    document.querySelectorAll(".eye-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const input = document.getElementById(btn.dataset.target);
+        if (!input) return;
+        const show = input.type === "password";
+        input.type = show ? "text" : "password";
+        btn.textContent = show ? "🙈" : "👁";
+      });
+    });
+
+    function switchAuthTab(mode) {
+      document.querySelectorAll(".auth-tab").forEach(b => b.classList.toggle("active", b.dataset.auth === mode));
+      document.getElementById("loginForm").hidden = mode !== "login";
+      document.getElementById("forgotForm").hidden = mode !== "forgot";
+      document.getElementById("changePassForm").hidden = mode !== "change";
+      document.getElementById("loginStatus").textContent = "";
+    }
+    document.querySelectorAll(".auth-tab").forEach(btn => {
+      btn.addEventListener("click", () => switchAuthTab(btn.dataset.auth));
     });
 
     document.getElementById("loginForm").addEventListener("submit", (e) => {
       e.preventDefault();
-      const session = {
-        role: document.getElementById("roleSelect").value,
-        user: document.getElementById("userInput").value.trim(),
-        savedAt: new Date().toISOString()
-      };
+      const role = document.getElementById("roleSelect").value;
+      const user = document.getElementById("userInput").value.trim();
+      const pass = document.getElementById("passInput").value;
+      const creds = getCreds();
+
+      if (pass !== creds[role]) {
+        document.getElementById("loginStatus").textContent = "Mot de passe incorrect pour ce profil.";
+        return;
+      }
+
+      const session = { role, user, savedAt: new Date().toISOString() };
       if (document.getElementById("rememberCheck").checked) {
         localStorage.setItem(STORAGE_KEYS.session, JSON.stringify(session));
       }
-      document.getElementById("loginStatus").textContent = `Session active : ${session.user} (${session.role}).`;
+      document.getElementById("loginStatus").textContent = `Connecté : ${user} (${role}).`;
       updateSessionUI();
-      showView("chapters");
+      showView("home");
+    });
+
+    document.getElementById("forgotForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const role = document.getElementById("forgotRole").value;
+      const code = document.getElementById("forgotCode").value.trim().toUpperCase();
+      const newPass = document.getElementById("forgotNewPass").value;
+
+      if (code !== RECOVERY_CODE) {
+        document.getElementById("loginStatus").textContent = `Code de récupération invalide (${RECOVERY_CODE}).`;
+        return;
+      }
+      const creds = getCreds();
+      creds[role] = newPass;
+      saveCreds(creds);
+      document.getElementById("forgotForm").reset();
+      document.getElementById("loginStatus").textContent = `Mot de passe réinitialisé pour ${role}.`;
+      switchAuthTab("login");
+      document.getElementById("roleSelect").value = role;
+    });
+
+    document.getElementById("changePassForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const role = document.getElementById("changeRole").value;
+      const currentPass = document.getElementById("currentPass").value;
+      const newPass = document.getElementById("newPass").value;
+      const confirmPass = document.getElementById("confirmPass").value;
+      const creds = getCreds();
+
+      if (currentPass !== creds[role]) {
+        document.getElementById("loginStatus").textContent = "Mot de passe actuel incorrect.";
+        return;
+      }
+      if (newPass !== confirmPass) {
+        document.getElementById("loginStatus").textContent = "La confirmation ne correspond pas.";
+        return;
+      }
+      creds[role] = newPass;
+      saveCreds(creds);
+      document.getElementById("changePassForm").reset();
+      document.getElementById("loginStatus").textContent = `Mot de passe mis à jour pour ${role}.`;
+      switchAuthTab("login");
+      document.getElementById("roleSelect").value = role;
     });
 
     document.getElementById("btnLogout").addEventListener("click", () => {
@@ -655,9 +807,10 @@
     }
     chapterSelect.addEventListener("change", renderChapter);
     document.querySelectorAll(".subtab").forEach(btn => {
+      if (!btn.dataset.sub) return;
       btn.addEventListener("click", () => {
         currentSub = btn.dataset.sub;
-        document.querySelectorAll(".subtab").forEach(b => b.classList.toggle("active", b === btn));
+        document.querySelectorAll(".subtab[data-sub]").forEach(b => b.classList.toggle("active", b === btn));
         renderChapter();
       });
     });
@@ -774,7 +927,6 @@
       }
     });
 
-    // Options d'impression (12 polices & taille jusqu'à 24 pt)
     const printFontSelect = document.getElementById("printFontSelect");
     const printSizeSelect = document.getElementById("printSizeSelect");
     PRINT_FONTS.forEach(([cssVal, label]) => {
@@ -804,7 +956,6 @@
     printSizeSelect.addEventListener("change", applyPrintStyle);
     applyPrintStyle();
 
-    // Procès-verbal (20 apprenants)
     const pvSessionTitle = document.getElementById("pvSessionTitle");
     const pvJuryPresident = document.getElementById("pvJuryPresident");
     const pvRoster = document.getElementById("pvRoster");
@@ -935,7 +1086,7 @@
     }
 
     updateSessionUI();
-    showView(localStorage.getItem(STORAGE_KEYS.view) || "home");
+    showView("home");
   </script>
 </body>
 </html>
