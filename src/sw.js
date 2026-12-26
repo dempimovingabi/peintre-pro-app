@@ -1,7 +1,8 @@
-const CACHE_NAME = "peintre-pro-v3";
+const CACHE_NAME = "peintre-pro-v4";
 const ASSETS = [
   "./",
-  "./index.html"
+  "./index.html",
+  "./manifest.json"
 ];
 
 self.addEventListener("install", (event) => {
