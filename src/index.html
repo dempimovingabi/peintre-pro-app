@@ -240,7 +240,7 @@
       border-radius: var(--radius);
       padding: 16px;
     }
-    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; }
     .kpi { background: var(--surface-2); border-radius: 10px; padding: 12px; }
     .kpi strong { display: block; font-size: 20px; color: var(--primary); }
     .field { display: flex; flex-direction: column; gap: 6px; margin-bottom: 12px; }
@@ -272,6 +272,14 @@
     .check-row input { width: auto; }
     .row-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
     .muted { color: var(--muted); font-size: 14px; }
+    .mod-img {
+      width: 100%;
+      border-radius: 8px;
+      aspect-ratio: 4 / 3;
+      object-fit: cover;
+      background: var(--border);
+      display: block;
+    }
     .pv-grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
@@ -458,7 +466,7 @@
       <div id="sessionSummary" class="muted">Non connecté</div>
       <nav class="drawer-nav">
         <button data-view="home" class="active">Accueil</button>
-        <button data-view="tutorial">Tutoriel</button>
+        <button data-view="tutorial">Tutoriel visuel</button>
         <button data-view="chapters">Chapitres du manuel</button>
         <button data-view="glossary">Glossaire</button>
         <button data-view="metrics">Métré &amp; Devis</button>
@@ -482,7 +490,7 @@
         </div>
         <div class="row-actions">
           <button class="btn-primary" data-view="chapters">Ouvrir les chapitres</button>
-          <button data-view="tutorial">Voir le tutoriel</button>
+          <button data-view="tutorial">Ouvrir le tutoriel visuel</button>
           <button data-view="metrics">Calculer un métré</button>
         </div>
         <h3 style="margin-top:18px;">Calendrier pédagogique (Jours 1–15)</h3>
@@ -493,13 +501,66 @@
       </section>
 
       <section id="view-tutorial" class="card view" hidden>
-        <h2>Tutoriel rapide (prise en main)</h2>
+        <h2>Tutoriel visuel — Application « Peintre Pro »</h2>
+        <p class="muted">Guide pratique de prise en main • Formation Peinture &amp; Finitions (15 jours / 90 h — 20 apprenants).</p>
+
+        <h3>1. Parcours de démarrage et d'utilisation (4 étapes)</h3>
         <ol>
-          <li><strong>Menu latéral</strong> : appuyez sur <code>☰</code> ou glissez votre doigt depuis le bord gauche de l'écran.</li>
-          <li><strong>Chapitres</strong> : sélectionnez un bloc (Jours 1–15), puis suivez l'ordre <em>Explications</em> → <em>Théorie</em> → <em>Pratique</em>.</li>
-          <li><strong>Métré &amp; Devis</strong> : renseignez la surface, le nombre de couches et le rendement pour estimer les litres nécessaires.</li>
-          <li><strong>Hors-ligne</strong> : vos cases cochées, métrés et évaluations sont sauvegardés localement dans le navigateur.</li>
+          <li><strong>Ouverture animée &amp; Connexion sécurisée :</strong> ouvrez <code>https://dempimovingabi.github.io/peintre-pro-app/</code>, attendez le logo animé, choisissez votre profil, saisissez identifiant et mot de passe (icône 👁 pour vérifier) puis appuyez sur <em>Ouvrir l'application</em>.</li>
+          <li><strong>Navigation par menu latéral :</strong> appuyez sur <code>☰</code> en haut à gauche (ou glissez depuis le bord gauche de l'écran) pour accéder à tous les modules.</li>
+          <li><strong>Chapitres, Métré &amp; Checklist Chantier :</strong> suivez <em>Explications → Théorie → Pratique</em>, calculez les litres nécessaires dans <em>Métré &amp; Devis</em> et validez les contrôles de sécurité.</li>
+          <li><strong>Évaluation, PV (20 apprenants) &amp; Impression :</strong> connectez-vous en <em>Formateur</em> ou <em>Membre du Jury</em>, choisissez parmi les 12 polices (jusqu'à 24 pt), imprimez ou exportez le PV en <code>.txt</code>.</li>
         </ol>
+
+        <h3>2. Codes d'accès par défaut &amp; Dépannage</h3>
+        <table>
+          <thead><tr><th>Profil / Fonction</th><th>Mot de passe / Code</th><th>Droits &amp; Usage</th></tr></thead>
+          <tbody>
+            <tr><td>Apprenant</td><td><code>atelier2026</code></td><td>Consultation des chapitres, glossaire, métré et checklist.</td></tr>
+            <tr><td>Formateur</td><td><code>form2026</code></td><td>Accès complet, saisie des évaluations et édition du PV 20 apprenants.</td></tr>
+            <tr><td>Membre du Jury</td><td><code>jury2026</code></td><td>Saisie des notes pratiques, observations et impression du PV.</td></tr>
+            <tr><td>Mot de passe oublié</td><td><code>PEINTRE15</code></td><td>Code atelier permettant de réinitialiser le mot de passe d'un profil.</td></tr>
+          </tbody>
+        </table>
+
+        <h3 style="margin-top:18px;">3. Guide visuel des 6 modules de formation</h3>
+        <div class="grid-2">
+          <div class="card" style="background:var(--surface-2);">
+            <img class="mod-img" src="./images/module-1-securite.jpg" alt="Module 1 Hygiène, Sécurité et Outillage">
+            <h4 style="margin:8px 0 4px;">Module 1 — Hygiène, Sécurité &amp; Outillage (Jours 1–2)</h4>
+            <p class="muted" style="margin:0;">Port des EPI complets (masque respiratoire, lunettes, gants, combinaison) et maîtrise du matériel en cabine ventilée.</p>
+          </div>
+
+          <div class="card" style="background:var(--surface-2);">
+            <img class="mod-img" src="./images/module-2-supports.jpg" alt="Module 2 Supports et Préparation">
+            <h4 style="margin:8px 0 4px;">Module 2 — Supports &amp; Préparation (Jours 3–5)</h4>
+            <p class="muted" style="margin:0;">Diagnostic des fissures, rebouchage à l'enduit, ponçage soigné et dépoussiérage avant impression.</p>
+          </div>
+
+          <div class="card" style="background:var(--surface-2);">
+            <img class="mod-img" src="./images/module-3-colorimetrie.jpg" alt="Module 3 Colorimétrie et Mélanges">
+            <h4 style="margin:8px 0 4px;">Module 3 — Colorimétrie &amp; Mélanges (Jours 6–8)</h4>
+            <p class="muted" style="margin:0;">Dosage précis sur balance, cercle chromatique, homogénéisation des teintes et essais préalables.</p>
+          </div>
+
+          <div class="card" style="background:var(--surface-2);">
+            <img class="mod-img" src="./images/module-4-application.jpg" alt="Module 4 Application et Finitions">
+            <h4 style="margin:8px 0 4px;">Module 4 — Application &amp; Finitions (Jours 9–11)</h4>
+            <p class="muted" style="margin:0;">Charge régulière du rouleau, passes croisées et maintien du bord humide pour un rendu uniforme.</p>
+          </div>
+
+          <div class="card" style="background:var(--surface-2);">
+            <img class="mod-img" src="./images/module-5-decoratif.jpg" alt="Module 5 Effets Décoratifs">
+            <h4 style="margin:8px 0 4px;">Module 5 — Effets Décoratifs (Jour 12)</h4>
+            <p class="muted" style="margin:0;">Techniques décoratives à l'éponge naturelle et finitions texturées pour murs d'accent.</p>
+          </div>
+
+          <div class="card" style="background:var(--surface-2);">
+            <img class="mod-img" src="./images/module-6-metre.jpg" alt="Module 6 Métré, Devis et Réception">
+            <h4 style="margin:8px 0 4px;">Module 6 — Métré, Devis &amp; Réception (Jours 13–15)</h4>
+            <p class="muted" style="margin:0;">Relevé précis des cotes, calcul des surfaces nettes, estimation des quantités et réception chantier.</p>
+          </div>
+        </div>
         <div class="row-actions">
           <button class="btn-primary" data-view="chapters">Démarrer les chapitres</button>
         </div>
