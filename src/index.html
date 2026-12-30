@@ -42,7 +42,7 @@
       line-height: 1.5;
     }
 
-    /* Animation d'ouverture (Splash / Page d'accueil) */
+    /* Animation d'ouverture */
     .splash {
       position: fixed;
       inset: 0;
@@ -121,7 +121,7 @@
       100% { width: 100%; }
     }
 
-    /* Écran de verrouillage / Connexion plein écran avant ouverture de l'app */
+    /* Écran de connexion */
     .auth-gate {
       min-height: 100dvh;
       display: flex;
@@ -157,7 +157,6 @@
       font-size: 18px;
     }
 
-    /* Application principale (masquée tant que non connecté) */
     .topbar {
       position: sticky;
       top: 0;
@@ -312,7 +311,6 @@
   </style>
 </head>
 <body>
-  <!-- 1. Animation d'ouverture / Page d'accueil -->
   <div id="splashScreen" class="splash" role="dialog" aria-label="Chargement Peintre Pro">
     <div class="splash-logo" aria-hidden="true">
       <svg viewBox="0 0 24 24">
@@ -325,7 +323,6 @@
     <button id="btnSkipSplash" type="button" class="splash-skip">Continuer vers la connexion</button>
   </div>
 
-  <!-- 2. Page de connexion obligatoire avant ouverture de l'application -->
   <div id="authGate" class="auth-gate">
     <div class="auth-card">
       <div class="auth-brand">
@@ -393,6 +390,7 @@
         </div>
         <div class="row-actions">
           <button type="submit" class="btn-primary" style="flex:1;">Réinitialiser le mot de passe</button>
+          <button type="button" id="btnResetDefaultCreds" class="btn-danger">Restaurer mots de passe par défaut</button>
         </div>
       </form>
 
@@ -435,7 +433,6 @@
     </div>
   </div>
 
-  <!-- 3. Application principale -->
   <div id="appShell" hidden>
     <header class="topbar">
       <div class="topbar-left">
@@ -643,46 +640,11 @@
 
   <script>
     const CHAPTERS = [
-      {
-        days: "1–2",
-        module: "Hygiène, Sécurité & Outillage",
-        activities: "EPI, solvants, hauteur, pinceaux, rouleaux, spatules.",
-        explications: "Pourquoi la sécurité et le choix de l'outil conditionnent la qualité du rendu dès la première minute.",
-        theorie: "Port des EPI (masque adapté, gants, lunettes), aération, lecture des FDS, compatibilité solvant/eau.",
-        pratique: "Vérifier l'état des outils, installer le balisage et la protection du sol, nettoyer et ranger en fin de poste."
-      },
-      {
-        days: "3–5",
-        module: "Supports & Préparation",
-        activities: "Diagnostic (ciment, plâtre, bois, métal), grattage, enduit, ponçage.",
-        explications: "Aucune peinture durable ne tient sur un support friable, humide ou mal dépoussiéré.",
-        theorie: "Humidité résiduelle, cohésion du fond, temps de séchage des enduits, grains abrasifs.",
-        pratique: "Sonder, gratter les écailles, reboucher/lisser en passes croisées, poncer puis dépoussiérer."
-      },
-      {
-        days: "6–8",
-        module: "Impression, Colorimétrie & Mélanges",
-        activities: "Sous-couches, nuances, dosages, essais de teinte.",
-        explications: "Harmoniser la teinte sous éclairage naturel et artificiel avant de lancer tout le chantier.",
-        theorie: "Cercle chromatique, contrastes, opacité, homogénéisation et conservation des lots.",
-        pratique: "Appliquer l'impression fixatrice, réaliser des plaquettes tests, noter les proportions exactes."
-      },
-      {
-        days: "9–12",
-        module: "Application & Finitions",
-        activities: "Murs, plafonds, boiseries, ferronnerie, reprises.",
-        explications: "Maintenir une passe humide continue pour éviter les cordages et marques de reprise.",
-        theorie: "Croisement des passes, charge du rouleau, viscosité, température et hygrométrie ambiantes.",
-        pratique: "Réaliser les rechampis au pinceau, dérouler les passes au rouleau, contrôler en lumière rasante."
-      },
-      {
-        days: "13–15",
-        module: "Métré, Devis & Réception",
-        activities: "Calcul de quantités, chiffrage, levée de réserves, jury.",
-        explications: "Clôturer un chantier proprement : chiffres justifiés, surfaces nettes et client rassuré.",
-        theorie: "Calcul des surfaces nettes (déductions), rendements, marge de sécurité, procès-verbal de réception.",
-        pratique: "Établir un devis complet, passer la checklist finale, présenter l'ouvrage devant le jury."
-      }
+      { days: "1–2", module: "Hygiène, Sécurité & Outillage", activities: "EPI, solvants, hauteur, pinceaux, rouleaux, spatules.", explications: "Pourquoi la sécurité et le choix de l'outil conditionnent la qualité du rendu dès la première minute.", theorie: "Port des EPI (masque adapté, gants, lunettes), aération, lecture des FDS, compatibilité solvant/eau.", pratique: "Vérifier l'état des outils, installer le balisage et la protection du sol, nettoyer et ranger en fin de poste." },
+      { days: "3–5", module: "Supports & Préparation", activities: "Diagnostic (ciment, plâtre, bois, métal), grattage, enduit, ponçage.", explications: "Aucune peinture durable ne tient sur un support friable, humide ou mal dépoussiéré.", theorie: "Humidité résiduelle, cohésion du fond, temps de séchage des enduits, grains abrasifs.", pratique: "Sonder, gratter les écailles, reboucher/lisser en passes croisées, poncer puis dépoussiérer." },
+      { days: "6–8", module: "Impression, Colorimétrie & Mélanges", activities: "Sous-couches, nuances, dosages, essais de teinte.", explications: "Harmoniser la teinte sous éclairage naturel et artificiel avant de lancer tout le chantier.", theorie: "Cercle chromatique, contrastes, opacité, homogénéisation et conservation des lots.", pratique: "Appliquer l'impression fixatrice, réaliser des plaquettes tests, noter les proportions exactes." },
+      { days: "9–12", module: "Application & Finitions", activities: "Murs, plafonds, boiseries, ferronnerie, reprises.", explications: "Maintenir une passe humide continue pour éviter les cordages et marques de reprise.", theorie: "Croisement des passes, charge du rouleau, viscosité, température et hygrométrie ambiantes.", pratique: "Réaliser les rechampis au pinceau, dérouler les passes au rouleau, contrôler en lumière rasante." },
+      { days: "13–15", module: "Métré, Devis & Réception", activities: "Calcul de quantités, chiffrage, levée de réserves, jury.", explications: "Clôturer un chantier proprement : chiffres justifiés, surfaces nettes et client rassuré.", theorie: "Calcul des surfaces nettes (déductions), rendements, marge de sécurité, procès-verbal de réception.", pratique: "Établir un devis complet, passer la checklist finale, présenter l'ouvrage devant le jury." }
     ];
 
     const GLOSSARY = [
@@ -743,8 +705,11 @@
     let splashTimer = null;
 
     function getSession() {
-      try { return JSON.parse(localStorage.getItem(STORAGE_KEYS.session) || "null"); }
-      catch { return null; }
+      try {
+        return JSON.parse(localStorage.getItem(STORAGE_KEYS.session) || sessionStorage.getItem(STORAGE_KEYS.session) || "null");
+      } catch {
+        return null;
+      }
     }
 
     function syncGate() {
@@ -875,35 +840,45 @@
 
     document.getElementById("loginForm").addEventListener("submit", (e) => {
       e.preventDefault();
+      const statusEl = document.getElementById("loginStatus");
       const role = document.getElementById("roleSelect").value;
-      const user = document.getElementById("userInput").value.trim();
-      const pass = document.getElementById("passInput").value;
+      const user = document.getElementById("userInput").value.trim() || "Utilisateur";
+      const pass = document.getElementById("passInput").value.trim();
       const creds = getCreds();
 
-      if (pass !== creds[role]) {
-        document.getElementById("loginStatus").textContent = "Mot de passe incorrect pour ce profil.";
+      if (pass !== String(creds[role] || "").trim()) {
+        statusEl.textContent = `Mot de passe incorrect pour "${role}". Utilisez « Mot de passe oublié » (code ${RECOVERY_CODE}) ou restaurez les valeurs par défaut.`;
         return;
       }
 
       const session = { role, user, savedAt: new Date().toISOString() };
       if (document.getElementById("rememberCheck").checked) {
         localStorage.setItem(STORAGE_KEYS.session, JSON.stringify(session));
+        sessionStorage.removeItem(STORAGE_KEYS.session);
       } else {
         sessionStorage.setItem(STORAGE_KEYS.session, JSON.stringify(session));
         localStorage.removeItem(STORAGE_KEYS.session);
       }
+
       document.getElementById("passInput").value = "";
-      document.getElementById("loginStatus").textContent = "";
+      statusEl.textContent = "";
       authGate.hidden = true;
       appShell.hidden = false;
       showView("home");
+    });
+
+    document.getElementById("btnResetDefaultCreds").addEventListener("click", () => {
+      localStorage.removeItem(STORAGE_KEYS.creds);
+      document.getElementById("loginStatus").textContent =
+        "Mots de passe par défaut restaurés : apprenant=atelier2026, formateur=form2026, jury=jury2026.";
+      switchAuthTab("login");
     });
 
     document.getElementById("forgotForm").addEventListener("submit", (e) => {
       e.preventDefault();
       const role = document.getElementById("forgotRole").value;
       const code = document.getElementById("forgotCode").value.trim().toUpperCase();
-      const newPass = document.getElementById("forgotNewPass").value;
+      const newPass = document.getElementById("forgotNewPass").value.trim();
 
       if (code !== RECOVERY_CODE) {
         document.getElementById("loginStatus").textContent = `Code de récupération invalide (${RECOVERY_CODE}).`;
@@ -921,12 +896,12 @@
     document.getElementById("changePassForm").addEventListener("submit", (e) => {
       e.preventDefault();
       const role = document.getElementById("changeRole").value;
-      const currentPass = document.getElementById("currentPass").value;
-      const newPass = document.getElementById("newPass").value;
-      const confirmPass = document.getElementById("confirmPass").value;
+      const currentPass = document.getElementById("currentPass").value.trim();
+      const newPass = document.getElementById("newPass").value.trim();
+      const confirmPass = document.getElementById("confirmPass").value.trim();
       const creds = getCreds();
 
-      if (currentPass !== creds[role]) {
+      if (currentPass !== String(creds[role] || "").trim()) {
         document.getElementById("loginStatus").textContent = "Mot de passe actuel incorrect.";
         return;
       }
@@ -958,9 +933,7 @@
     let currentSub = "explications";
 
     CHAPTERS.forEach((ch, idx) => {
-      calendarBody.insertAdjacentHTML("beforeend", `
-        <tr><td>${ch.days}</td><td>${ch.module}</td><td>${ch.activities}</td></tr>
-      `);
+      calendarBody.insertAdjacentHTML("beforeend", `<tr><td>${ch.days}</td><td>${ch.module}</td><td>${ch.activities}</td></tr>`);
       const opt = document.createElement("option");
       opt.value = String(idx);
       opt.textContent = `Jours ${ch.days} — ${ch.module}`;
@@ -969,11 +942,7 @@
 
     function renderChapter() {
       const ch = CHAPTERS[Number(chapterSelect.value) || 0];
-      document.getElementById("chapterBox").innerHTML = `
-        <span class="badge">Jours ${ch.days}</span>
-        <h3 style="margin:8px 0;">${ch.module}</h3>
-        <p>${ch[currentSub]}</p>
-      `;
+      document.getElementById("chapterBox").innerHTML = `<span class="badge">Jours ${ch.days}</span><h3 style="margin:8px 0;">${ch.module}</h3><p>${ch[currentSub]}</p>`;
     }
     chapterSelect.addEventListener("change", renderChapter);
     document.querySelectorAll(".subtab").forEach(btn => {
@@ -989,9 +958,7 @@
     function renderGlossary(filter = "") {
       const q = filter.trim().toLowerCase();
       const rows = GLOSSARY.filter(([t, d]) => !q || t.toLowerCase().includes(q) || d.toLowerCase().includes(q));
-      document.getElementById("glossaryList").innerHTML = rows.map(([t, d]) => `
-        <div class="check-row"><div><strong>${t}</strong><div class="muted">${d}</div></div></div>
-      `).join("") || `<p class="muted">Aucun terme trouvé.</p>`;
+      document.getElementById("glossaryList").innerHTML = rows.map(([t, d]) => `<div class="check-row"><div><strong>${t}</strong><div class="muted">${d}</div></div></div>`).join("") || `<p class="muted">Aucun terme trouvé.</p>`;
     }
     document.getElementById("glossarySearch").addEventListener("input", (e) => renderGlossary(e.target.value));
     renderGlossary();
@@ -1016,32 +983,22 @@
 
     try {
       const savedM = JSON.parse(localStorage.getItem(STORAGE_KEYS.metrics) || "null");
-      if (savedM) {
-        mSurface.value = savedM.s; mLayers.value = savedM.l; mYield.value = savedM.y; mLoss.value = savedM.loss;
-      }
+      if (savedM) { mSurface.value = savedM.s; mLayers.value = savedM.l; mYield.value = savedM.y; mLoss.value = savedM.loss; }
     } catch {}
     computeMetrics();
 
     document.getElementById("btnSaveMetrics").addEventListener("click", () => {
-      const data = computeMetrics();
-      localStorage.setItem(STORAGE_KEYS.metrics, JSON.stringify(data));
+      localStorage.setItem(STORAGE_KEYS.metrics, JSON.stringify(computeMetrics()));
       document.getElementById("metricsSavedMsg").textContent = "Estimation enregistrée sur l'appareil.";
     });
 
     let checks = [];
     try { checks = JSON.parse(localStorage.getItem(STORAGE_KEYS.checklist) || "null"); } catch {}
-    if (!Array.isArray(checks) || checks.length !== CHECKLIST_DEFAULT.length) {
-      checks = CHECKLIST_DEFAULT.map(() => false);
-    }
+    if (!Array.isArray(checks) || checks.length !== CHECKLIST_DEFAULT.length) checks = CHECKLIST_DEFAULT.map(() => false);
 
     function renderChecklist() {
       const box = document.getElementById("checklistItems");
-      box.innerHTML = CHECKLIST_DEFAULT.map((label, i) => `
-        <div class="check-row">
-          <input type="checkbox" id="chk-${i}" ${checks[i] ? "checked" : ""}>
-          <label for="chk-${i}">${label}</label>
-        </div>
-      `).join("");
+      box.innerHTML = CHECKLIST_DEFAULT.map((label, i) => `<div class="check-row"><input type="checkbox" id="chk-${i}" ${checks[i] ? "checked" : ""}><label for="chk-${i}">${label}</label></div>`).join("");
       CHECKLIST_DEFAULT.forEach((_, i) => {
         document.getElementById(`chk-${i}`).addEventListener("change", (e) => {
           checks[i] = e.target.checked;
@@ -1051,12 +1008,9 @@
       });
       updateChecklistKPI();
     }
-
     function updateChecklistKPI() {
-      const done = checks.filter(Boolean).length;
-      document.getElementById("kpiChecklist").textContent = `${done} / ${CHECKLIST_DEFAULT.length}`;
+      document.getElementById("kpiChecklist").textContent = `${checks.filter(Boolean).length} / ${CHECKLIST_DEFAULT.length}`;
     }
-
     document.getElementById("btnResetChecklist").addEventListener("click", () => {
       checks = CHECKLIST_DEFAULT.map(() => false);
       localStorage.setItem(STORAGE_KEYS.checklist, JSON.stringify(checks));
@@ -1066,11 +1020,8 @@
 
     let evals = [];
     try { evals = JSON.parse(localStorage.getItem(STORAGE_KEYS.evals) || "[]"); } catch {}
-
     function renderEvals() {
-      document.getElementById("evalBody").innerHTML = evals.map(r => `
-        <tr><td>${r.student}</td><td>${r.score} / 20</td><td>${r.comment || ""}</td></tr>
-      `).join("");
+      document.getElementById("evalBody").innerHTML = evals.map(r => `<tr><td>${r.student}</td><td>${r.score} / 20</td><td>${r.comment || ""}</td></tr>`).join("");
     }
     renderEvals();
 
@@ -1089,26 +1040,20 @@
 
     document.getElementById("btnExportEval").addEventListener("click", async () => {
       const txt = evals.map(r => `- ${r.student} : ${r.score}/20 (${r.comment || "RAS"})`).join("\n") || "Aucune note.";
-      try {
-        await navigator.clipboard.writeText(txt);
-        document.getElementById("evalMsg").textContent = "Résumé copié dans le presse-papiers.";
-      } catch {
-        document.getElementById("evalMsg").textContent = txt;
-      }
+      try { await navigator.clipboard.writeText(txt); document.getElementById("evalMsg").textContent = "Résumé copié dans le presse-papiers."; }
+      catch { document.getElementById("evalMsg").textContent = txt; }
     });
 
     const printFontSelect = document.getElementById("printFontSelect");
     const printSizeSelect = document.getElementById("printSizeSelect");
     PRINT_FONTS.forEach(([cssVal, label]) => {
       const opt = document.createElement("option");
-      opt.value = cssVal;
-      opt.textContent = label;
+      opt.value = cssVal; opt.textContent = label;
       printFontSelect.appendChild(opt);
     });
     for (let pt = 12; pt <= 24; pt += 2) {
       const opt = document.createElement("option");
-      opt.value = String(pt);
-      opt.textContent = `${pt} pt`;
+      opt.value = String(pt); opt.textContent = `${pt} pt`;
       printSizeSelect.appendChild(opt);
     }
     printFontSelect.value = localStorage.getItem(STORAGE_KEYS.font) || PRINT_FONTS[0][0];
@@ -1133,13 +1078,8 @@
     let pvStudents = [];
     try { pvStudents = JSON.parse(localStorage.getItem(STORAGE_KEYS.pv) || "[]"); } catch {}
     if (!Array.isArray(pvStudents) || pvStudents.length !== 20) {
-      pvStudents = Array.from({ length: 20 }, (_, i) => ({
-        name: `Apprenant ${String(i + 1).padStart(2, "0")}`,
-        score: "",
-        obs: ""
-      }));
+      pvStudents = Array.from({ length: 20 }, (_, i) => ({ name: `Apprenant ${String(i + 1).padStart(2, "0")}`, score: "", obs: "" }));
     }
-
     try {
       const meta = JSON.parse(localStorage.getItem(STORAGE_KEYS.meta) || "null");
       if (meta) {
@@ -1150,10 +1090,7 @@
 
     function savePV() {
       localStorage.setItem(STORAGE_KEYS.pv, JSON.stringify(pvStudents));
-      localStorage.setItem(STORAGE_KEYS.meta, JSON.stringify({
-        title: pvSessionTitle.value.trim(),
-        president: pvJuryPresident.value.trim()
-      }));
+      localStorage.setItem(STORAGE_KEYS.meta, JSON.stringify({ title: pvSessionTitle.value.trim(), president: pvJuryPresident.value.trim() }));
     }
 
     function renderPVRoster() {
@@ -1165,12 +1102,9 @@
           <input type="text" class="pv-obs" data-pv-idx="${idx}" data-field="obs" value="${st.obs.replace(/"/g, "&quot;")}" placeholder="Observation / mention">
         </div>
       `).join("");
-
       pvRoster.querySelectorAll("input").forEach((inp) => {
         inp.addEventListener("input", (e) => {
-          const idx = Number(e.target.dataset.pvIdx);
-          const field = e.target.dataset.field;
-          pvStudents[idx][field] = e.target.value;
+          pvStudents[Number(e.target.dataset.pvIdx)][e.target.dataset.field] = e.target.value;
           savePV();
         });
       });
@@ -1182,13 +1116,7 @@
       const title = (pvSessionTitle.value || "Procès-verbal de fin de session").trim();
       const president = (pvJuryPresident.value || "Non renseigné").trim();
       const dateStr = new Date().toLocaleDateString("fr-FR");
-      const lines = [
-        "PROCÈS-VERBAL DE FIN DE SESSION (20 APPRENANTS)",
-        `Session : ${title}`,
-        `Date : ${dateStr}`,
-        `Jury / Formateur : ${president}`,
-        "------------------------------------------------------------"
-      ];
+      const lines = ["PROCÈS-VERBAL DE FIN DE SESSION (20 APPRENANTS)", `Session : ${title}`, `Date : ${dateStr}`, `Jury / Formateur : ${president}`, "------------------------------------------------------------"];
       pvStudents.forEach((st, i) => {
         const note = st.score !== "" ? `${st.score}/20` : "___/20";
         const obs = st.obs ? ` — ${st.obs}` : "";
@@ -1202,57 +1130,27 @@
       const title = (pvSessionTitle.value || "Procès-verbal de fin de session").trim();
       const president = (pvJuryPresident.value || "Non renseigné").trim();
       const dateStr = new Date().toLocaleDateString("fr-FR");
-      const rows = pvStudents.map((st, i) => `
-        <tr>
-          <td>${i + 1}</td>
-          <td>${st.name}</td>
-          <td>${st.score !== "" ? `${st.score} / 20` : "____ / 20"}</td>
-          <td>${st.obs || ""}</td>
-        </tr>
-      `).join("");
-
-      sheet.innerHTML = `
-        <h2>PROCÈS-VERBAL DE FIN DE SESSION</h2>
-        <p><strong>Session :</strong> ${title}<br>
-        <strong>Date :</strong> ${dateStr} — <strong>Jury / Formateur :</strong> ${president}</p>
-        <table>
-          <thead><tr><th>#</th><th>Apprenant</th><th>Note</th><th>Observation</th></tr></thead>
-          <tbody>${rows}</tbody>
-        </table>
-      `;
+      const rows = pvStudents.map((st, i) => `<tr><td>${i + 1}</td><td>${st.name}</td><td>${st.score !== "" ? `${st.score} / 20` : "____ / 20"}</td><td>${st.obs || ""}</td></tr>`).join("");
+      sheet.innerHTML = `<h2>PROCÈS-VERBAL DE FIN DE SESSION</h2><p><strong>Session :</strong> ${title}<br><strong>Date :</strong> ${dateStr} — <strong>Jury / Formateur :</strong> ${president}</p><table><thead><tr><th>#</th><th>Apprenant</th><th>Note</th><th>Observation</th></tr></thead><tbody>${rows}</tbody></table>`;
     }
 
-    document.getElementById("btnPrintPV").addEventListener("click", () => {
-      buildPrintSheet();
-      window.print();
-    });
-
+    document.getElementById("btnPrintPV").addEventListener("click", () => { buildPrintSheet(); window.print(); });
     document.getElementById("btnExportPVTxt").addEventListener("click", () => {
-      const text = buildPVText();
-      const blob = new Blob([text], { type: "text/plain;charset=utf-8" });
+      const blob = new Blob([buildPVText()], { type: "text/plain;charset=utf-8" });
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
-      a.href = url;
-      a.download = "proces-verbal-peintre-pro-20-apprenants.txt";
-      a.click();
+      a.href = url; a.download = "proces-verbal-peintre-pro-20-apprenants.txt"; a.click();
       URL.revokeObjectURL(url);
       document.getElementById("pvMsg").textContent = "Fichier texte (.txt) téléchargé.";
     });
-
     document.getElementById("btnCopyPVTxt").addEventListener("click", async () => {
       const text = buildPVText();
-      try {
-        await navigator.clipboard.writeText(text);
-        document.getElementById("pvMsg").textContent = "Procès-verbal copié dans le presse-papiers.";
-      } catch {
-        document.getElementById("pvMsg").textContent = text;
-      }
+      try { await navigator.clipboard.writeText(text); document.getElementById("pvMsg").textContent = "Procès-verbal copié dans le presse-papiers."; }
+      catch { document.getElementById("pvMsg").textContent = text; }
     });
 
     if ("serviceWorker" in navigator) {
-      window.addEventListener("load", () => {
-        navigator.serviceWorker.register("./sw.js").catch(() => {});
-      });
+      window.addEventListener("load", () => { navigator.serviceWorker.register("./sw.js").catch(() => {}); });
     }
 
     syncGate();
