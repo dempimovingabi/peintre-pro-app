@@ -1,14 +1,14 @@
-const CACHE_NAME = "peintre-pro-v7";
+const CACHE_NAME = "peintre-pro-v8";
 const ASSETS = [
   "./",
   "./index.html",
   "./manifest.json",
-  "./images/module-1-securite.jpg",
-  "./images/module-2-supports.jpg",
-  "./images/module-3-colorimetrie.jpg",
-  "./images/module-4-application.jpg",
-  "./images/module-5-decoratif.jpg",
-  "./images/module-6-metre.jpg"
+  "./src/images/module-1-securite.jpg",
+  "./src/images/module-2-supports.jpg",
+  "./src/images/module-3-colorimetrie.jpg",
+  "./src/images/module-4-application.jpg",
+  "./src/images/module-5-decoratif.jpg",
+  "./src/images/module-6-metre.jpg"
 ];
 
 self.addEventListener("install", (event) => {
