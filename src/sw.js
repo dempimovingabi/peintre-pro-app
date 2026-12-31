@@ -1,4 +1,4 @@
-const CACHE_NAME = "peintre-pro-v6";
+const CACHE_NAME = "peintre-pro-v7";
 const ASSETS = [
   "./",
   "./index.html",
@@ -13,7 +13,15 @@ const ASSETS = [
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => cache.addAll(ASSETS))
+    caches.open(CACHE_NAME).then(async (cache) => {
+      for (const asset of ASSETS) {
+        try {
+          await cache.add(asset);
+        } catch {
+          // Ignore un fichier manquant pour ne pas bloquer l'installation du SW
+        }
+      }
+    })
   );
   self.skipWaiting();
 });
@@ -36,8 +44,10 @@ self.addEventListener("fetch", (event) => {
       if (cached) return cached;
       return fetch(event.request)
         .then((response) => {
-          const copy = response.clone();
-          caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));
+          if (response && response.ok) {
+            const copy = response.clone();
+            caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));
+          }
           return response;
         })
         .catch(() => caches.match("./index.html"));
